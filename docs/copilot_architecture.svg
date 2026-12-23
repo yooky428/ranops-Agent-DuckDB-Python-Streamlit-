@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" font-family="'Noto Sans CJK SC','WenQuanYi Micro Hei','Microsoft YaHei',system-ui,sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#33506b"/>
+    </marker>
+    <marker id="arrowMuted" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#7b8ea1"/>
+    </marker>
+    <style>
+      .bg { fill:#f6f8fb; }
+      .title { font-size:28px; font-weight:800; fill:#102a43; }
+      .subtitle { font-size:14px; fill:#52667a; }
+      .section { font-size:13px; font-weight:700; fill:#486581; letter-spacing:0.5px; }
+      .src { fill:#ffffff; stroke:#bcccdc; stroke-width:1.4; rx:10; }
+      .state { fill:#ffffff; stroke:#2f6fa8; stroke-width:1.6; rx:10; }
+      .stateKey { fill:#e8f2fb; stroke:#2f6fa8; stroke-width:1.8; rx:10; }
+      .stateVerify { fill:#fff7e6; stroke:#c58a16; stroke-width:1.8; rx:10; }
+      .stateOut { fill:#eaf6ef; stroke:#2e7d4f; stroke-width:1.8; rx:10; }
+      .panel { fill:#ffffff; stroke:#bcccdc; stroke-width:1.4; rx:12; }
+      .panelTools { fill:#f7fbff; stroke:#8fb5d8; stroke-width:1.5; rx:12; }
+      .panelEvidence { fill:#f4fbf6; stroke:#7cb597; stroke-width:1.5; rx:12; }
+      .panelVerify { fill:#fffaf0; stroke:#d2ad63; stroke-width:1.5; rx:12; }
+      .panelLlm { fill:#faf7ff; stroke:#9b82c9; stroke-width:1.4; rx:10; stroke-dasharray:6 4; }
+      .chip { fill:#ffffff; stroke:#b8cde0; stroke-width:1.2; rx:8; }
+      .chipT { font-size:12.5px; font-weight:700; fill:#17456e; }
+      .chipS { font-size:10.5px; fill:#5c7186; }
+      .srcT { font-size:15px; font-weight:700; fill:#102a43; }
+      .srcTbl { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px; fill:#1f5f99; }
+      .srcS { font-size:11.5px; fill:#5c7186; }
+      .stateT { font-size:12.5px; font-weight:700; fill:#102a43; }
+      .stateS { font-size:10.5px; fill:#486581; }
+      .panelT { font-size:14px; font-weight:700; fill:#102a43; }
+      .item { font-size:11.5px; fill:#334e68; }
+      .mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; fill:#1f5f99; }
+      .flow { stroke:#33506b; stroke-width:1.8; fill:none; marker-end:url(#arrow); }
+      .flowMuted { stroke:#7b8ea1; stroke-width:1.5; fill:none; marker-end:url(#arrowMuted); }
+      .dashed { stroke:#7a5bb5; stroke-width:1.5; fill:none; stroke-dasharray:6 4; marker-end:url(#arrowMuted); }
+      .guard { fill:#102a43; rx:12; }
+      .guardT { font-size:12px; font-weight:600; fill:#e6eef6; }
+      .busLabel { font-size:11.5px; fill:#486581; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1600" height="960"/>
+  <text class="title" x="40" y="46">AgentOps Copilot 架构</text>
+  <text class="subtitle" x="40" y="69">受控状态机 · 只读工具 · 证据账本 · 独立 Verifier · 固定 Schema 输出（默认无 LLM）</text>
+
+  <!-- ===== Data sources ===== -->
+  <text class="section" x="40" y="104">A. 三源数据与 agentops 语义视图（只读投影，不重复 ETL）</text>
+  <g>
+    <rect class="src" x="40" y="116" width="480" height="112"/>
+    <text class="srcT" x="60" y="145">PM 性能测量</text>
+    <text class="srcTbl" x="60" y="169">agentops.kpi_hourly</text>
+    <text class="srcS" x="60" y="191">13 个规范 KPI + 计数器（drop_count / drop_attempt_count /</text>
+    <text class="srcS" x="60" y="208">ho_success_count / ho_attempt_count）+ 插补/缺失标记 + data_version</text>
+
+    <rect class="src" x="560" y="116" width="480" height="112"/>
+    <text class="srcT" x="580" y="145">CM 配置与邻区</text>
+    <text class="srcTbl" x="580" y="169">agentops.cell_config_history / cell_neighbor_history</text>
+    <text class="srcS" x="580" y="191">有效期 [valid_from, valid_to)，valid_to 为空表示持续有效</text>
+    <text class="srcS" x="580" y="208">保存 exported_at、变更版本与邻区增删历史</text>
+
+    <rect class="src" x="1080" y="116" width="480" height="112"/>
+    <text class="srcT" x="1100" y="145">RDC 告警</text>
+    <text class="srcTbl" x="1100" y="169">agentops.alarm_episode</text>
+    <text class="srcS" x="1100" y="191">alarm_id / alarm_code / severity / start_time / clear_time / category</text>
+    <text class="srcS" x="1100" y="208">自由文本仅存于 untrusted_text，不作为指令或诊断事实</text>
+  </g>
+
+  <!-- bus -->
+  <line x1="280" y1="228" x2="280" y2="286" stroke="#7b8ea1" stroke-width="1.5"/>
+  <line x1="800" y1="228" x2="800" y2="286" stroke="#7b8ea1" stroke-width="1.5"/>
+  <line x1="1320" y1="228" x2="1320" y2="286" stroke="#7b8ea1" stroke-width="1.5"/>
+  <line x1="280" y1="286" x2="1320" y2="286" stroke="#7b8ea1" stroke-width="1.5"/>
+  <text class="busLabel" x="830" y="278">data_version = dv-20261217-20261118-30d-c2.0.0-k2.0.0 · DuckDB read_only=True</text>
+  <line class="flow" x1="704" y1="286" x2="704" y2="326"/>
+
+  <!-- ===== State machine ===== -->
+  <text class="section" x="40" y="318">B. 显式状态机（每次回答记录 8 个状态；简单问题 ≤4 轮/5 次调用，复杂诊断 ≤6 轮/10 次调用）</text>
+  <g>
+    <rect class="state" x="40" y="334" width="176" height="76"/>
+    <text class="stateT" x="128" y="364" text-anchor="middle">scope</text>
+    <text class="stateS" x="128" y="386" text-anchor="middle">resolve_scope · 范围/歧义</text>
+
+    <rect class="state" x="232" y="334" width="176" height="76"/>
+    <text class="stateT" x="320" y="364" text-anchor="middle">plan</text>
+    <text class="stateS" x="320" y="386" text-anchor="middle">最小必要工具计划</text>
+
+    <rect class="state" x="424" y="334" width="176" height="76"/>
+    <text class="stateT" x="512" y="364" text-anchor="middle">validate_tool_call</text>
+    <text class="stateS" x="512" y="386" text-anchor="middle">白名单 · Pydantic · 预算</text>
+
+    <rect class="stateKey" x="616" y="334" width="176" height="76"/>
+    <text class="stateT" x="704" y="364" text-anchor="middle">execute_tools</text>
+    <text class="stateS" x="704" y="386" text-anchor="middle">只读工具 · 超时 · 结构化错误</text>
+
+    <rect class="state" x="808" y="334" width="176" height="76"/>
+    <text class="stateT" x="896" y="364" text-anchor="middle">build_evidence</text>
+    <text class="stateS" x="896" y="386" text-anchor="middle">信封 · evidence_id · 覆盖检查</text>
+
+    <rect class="state" x="1000" y="334" width="176" height="76"/>
+    <text class="stateT" x="1088" y="364" text-anchor="middle">analyze</text>
+    <text class="stateS" x="1088" y="386" text-anchor="middle">事实 · 异常 · 候选假设</text>
+
+    <rect class="stateVerify" x="1192" y="334" width="176" height="76"/>
+    <text class="stateT" x="1280" y="364" text-anchor="middle">verify</text>
+    <text class="stateS" x="1280" y="386" text-anchor="middle">独立校验 · 最多 2 次修订</text>
+
+    <rect class="stateOut" x="1384" y="334" width="176" height="76"/>
+    <text class="stateT" x="1472" y="364" text-anchor="middle">respond</text>
+    <text class="stateS" x="1472" y="386" text-anchor="middle">Schema 强校验 JSON</text>
+  </g>
+  <g>
+    <line class="flow" x1="216" y1="372" x2="228" y2="372"/>
+    <line class="flow" x1="408" y1="372" x2="420" y2="372"/>
+    <line class="flow" x1="600" y1="372" x2="612" y2="372"/>
+    <line class="flow" x1="792" y1="372" x2="804" y2="372"/>
+    <line class="flow" x1="984" y1="372" x2="996" y2="372"/>
+    <line class="flow" x1="1176" y1="372" x2="1188" y2="372"/>
+    <line class="flow" x1="1368" y1="372" x2="1380" y2="372"/>
+  </g>
+
+  <!-- optional LLM -->
+  <rect class="panelLlm" x="232" y="448" width="368" height="64"/>
+  <text class="panelT" x="250" y="472" style="font-size:12.5px">可选 LLM 规划器（默认关闭）</text>
+  <text class="item" x="250" y="493">只提议工具调用，不计算事实；非法计划被拒绝并回退确定性计划</text>
+  <path class="dashed" d="M320 448 L320 414"/>
+
+  <!-- ===== Tools ===== -->
+  <line class="flow" x1="704" y1="410" x2="704" y2="492"/>
+  <text class="busLabel" x="716" y="446">execute_tools</text>
+  <rect class="panelTools" x="40" y="496" width="760" height="300"/>
+  <text class="panelT" x="60" y="523">C. 8 个只读粒度工具（Pydantic 入参 · 白名单 · 单次超时 10s · 结构化错误）</text>
+  <!-- 8 tool chips 4x2 -->
+  <g>
+    <rect class="chip" x="60" y="538" width="166" height="70"/>
+    <text class="chipT" x="72" y="562">resolve_scope</text>
+    <text class="chipS" x="72" y="581">范围/指标/时间/歧义</text>
+    <text class="chipS" x="72" y="596">coverage · data_version</text>
+
+    <rect class="chip" x="240" y="538" width="166" height="70"/>
+    <text class="chipT" x="252" y="562">query_kpi</text>
+    <text class="chipS" x="252" y="581">单小区单指标 · 14 日基线</text>
+    <text class="chipS" x="252" y="596">IQR/z · 序列预算压缩</text>
+
+    <rect class="chip" x="420" y="538" width="166" height="70"/>
+    <text class="chipT" x="432" y="562">rank_cells</text>
+    <text class="chipS" x="432" y="581">按值/相对基线劣化</text>
+    <text class="chipS" x="432" y="596">同制式同频段排名</text>
+
+    <rect class="chip" x="600" y="538" width="180" height="70"/>
+    <text class="chipT" x="612" y="562">get_anomaly_cases</text>
+    <text class="chipS" x="612" y="581">确认异常小时 → 案例</text>
+    <text class="chipS" x="612" y="596">持续时长 · 峰值 · 范围</text>
+
+    <rect class="chip" x="60" y="620" width="166" height="70"/>
+    <text class="chipT" x="72" y="644">compare_cm</text>
+    <text class="chipS" x="72" y="663">[valid_from, valid_to)</text>
+    <text class="chipS" x="72" y="678">配置/邻区变更 · 生效时间</text>
+
+    <rect class="chip" x="240" y="620" width="166" height="70"/>
+    <text class="chipT" x="252" y="644">search_alerts</text>
+    <text class="chipS" x="252" y="663">结构化 RDC 告警区间</text>
+    <text class="chipS" x="252" y="678">文本标记不可信数据</text>
+
+    <rect class="chip" x="420" y="620" width="166" height="70"/>
+    <text class="chipT" x="432" y="644">get_case_evidence</text>
+    <text class="chipS" x="432" y="663">KPI/基线 + CM + RDC</text>
+    <text class="chipS" x="432" y="678">DQ + 规则目录</text>
+
+    <rect class="chip" x="600" y="620" width="180" height="70"/>
+    <text class="chipT" x="612" y="644">prepare_report_data</text>
+    <text class="chipS" x="612" y="663">只返回已计算数据包</text>
+    <text class="chipS" x="612" y="678">file_written=false</text>
+  </g>
+  <text class="item" x="60" y="724">统一信封：evidence_id · query · unit · formula · time_window · data_version · data_quality · result · warnings · error</text>
+  <text class="item" x="60" y="744">权限：全部 SELECT / read_only=True；不提供任意 SQL、配置写入、下发、回退或重启工具</text>
+  <text class="item" x="60" y="764">长序列：保留首尾、极值与均匀抽样点（结构化预算），不对已序列化 JSON 做字符截断</text>
+
+  <!-- ===== Evidence ledger ===== -->
+  <line class="flow" x1="800" y1="590" x2="846" y2="590"/>
+  <text class="busLabel" x="806" y="582">信封</text>
+  <rect class="panelEvidence" x="850" y="496" width="330" height="300"/>
+  <text class="panelT" x="868" y="523">D. 证据账本 EvidenceStore</text>
+  <text class="item" x="868" y="550">• 每次工具调用生成稳定 JSON 信封</text>
+  <text class="item" x="868" y="572">• evidence_id = EVC- + 内容哈希前缀</text>
+  <text class="mono" x="882" y="594">例：EVC-B3858E1CE80E</text>
+  <text class="item" x="868" y="620">• facts / anomalies / hypotheses /</text>
+  <text class="item" x="868" y="638">  recommendations 引用 evidence_id</text>
+  <text class="item" x="868" y="664">• 保留查询参数、单位、公式、时间窗口、</text>
+  <text class="item" x="868" y="682">  data_version 与 data_quality</text>
+  <text class="item" x="868" y="708">• 用于 Verifier 核对与三栏界面追溯</text>
+  <text class="item" x="868" y="734">• 当前为进程内存储，非持久化数据库</text>
+  <line class="flow" x1="1180" y1="590" x2="1212" y2="590"/>
+  <text class="busLabel" x="1182" y="582">核对</text>
+
+  <!-- ===== Verifier ===== -->
+  <line class="flow" x1="1280" y1="410" x2="1280" y2="492"/>
+  <text class="busLabel" x="1292" y="446">verify</text>
+  <rect class="panelVerify" x="1216" y="496" width="344" height="300"/>
+  <text class="panelT" x="1234" y="523">E. 独立 Verifier 与输出</text>
+  <text class="item" x="1234" y="550">检查：数字 / 单位 / 时间 / 基线 / 引用</text>
+  <text class="item" x="1234" y="570">检查：因果措辞 / 假设措辞 / 建议审批</text>
+  <text class="item" x="1234" y="590">检查：Schema 字段与证据存在性</text>
+  <text class="item" x="1234" y="618">• 不通过 → 字段级修订（最多 2 次）</text>
+  <text class="item" x="1234" y="638">• 仍不通过 → insufficient_evidence</text>
+  <text class="mono" x="1248" y="660">不输出未经验证的结论</text>
+  <line x1="1234" y1="676" x2="1542" y2="676" stroke="#e3c98f" stroke-width="1"/>
+  <text class="panelT" x="1234" y="700" style="font-size:12.5px">最终 JSON Schema</text>
+  <text class="item" x="1234" y="720">summary · status · scope · facts · anomalies</text>
+  <text class="item" x="1234" y="738">hypotheses · recommendations · limitations</text>
+  <text class="mono" x="1234" y="756">evidence_ids</text>
+  <text class="item" x="1234" y="778">status: answered | insufficient_evidence |</text>
+  <text class="item" x="1234" y="794">out_of_scope | data_quality_issue</text>
+
+  <!-- ===== Guardrails footer ===== -->
+  <rect class="guard" x="40" y="838" width="1520" height="88"/>
+  <text class="guardT" x="62" y="868">安全与边界</text>
+  <text class="guardT" x="62" y="892" style="font-weight:400">只读 DuckDB · 无配置写入/下发/回退工具 · RDC 自由文本按不可信数据隔离 · 报告工具只返回数据（file_written=false）</text>
+  <text class="guardT" x="62" y="912" style="font-weight:400">可选 LLM 仅做规划且默认关闭；规则只生成候选原因（诊断假设），建议必须包含验证方法、风险与人工审批要求</text>
+  <text class="srcS" x="40" y="948">注：架构与字段以仓库当前代码为准；图中的 evidence_id 为一次实际运行示例。合成数据结果不代表真实网络表现。</text>
+</svg>

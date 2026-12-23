@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+data/
+ground_truth/
+logs/
+reports/
+*.tmp
+.DS_Store
+!.streamlit/config.toml

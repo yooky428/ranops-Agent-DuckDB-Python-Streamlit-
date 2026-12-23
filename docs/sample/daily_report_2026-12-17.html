@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无线网络性能治理日报 · 2026-12-17</title>
+<style>
+:root {
+  --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink-2:#666666; --hair:#e7e7e7; --axis:#c2c2c2;
+  --accent:#257de0; --accent-soft:#cce3fd; --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --critical:#dc3c3d;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font-family: system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif; font-size:14px; line-height:1.6; }
+.wrap { max-width:1180px; margin:0 auto; padding:28px 24px 56px; }
+header.hero { background:var(--surface); border:1px solid var(--hair); border-radius:14px; padding:26px 28px; margin-bottom:18px; }
+h1 { margin:0 0 6px; font-size:26px; letter-spacing:-0.2px; }
+h2 { font-size:18px; margin:0 0 14px; }
+h3 { font-size:15px; margin:18px 0 8px; }
+.sub { color:var(--ink-2); margin:0 0 14px; }
+.badges { display:flex; flex-wrap:wrap; gap:8px; }
+.badge { background:#f2f6fb; border:1px solid #d6e4f5; color:#1757ac; padding:4px 10px; border-radius:999px; font-size:12px; }
+.badge.neutral { background:#f4f4f4; border-color:var(--hair); color:var(--ink-2); }
+section { background:var(--surface); border:1px solid var(--hair); border-radius:14px; padding:22px 24px; margin-bottom:18px; }
+.tiles { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
+.tile { border:1px solid var(--hair); border-radius:12px; padding:14px 14px 12px; background:#fcfcfc; }
+.tile-label { color:var(--ink-2); font-size:12px; }
+.tile-value { font-size:28px; font-weight:650; line-height:1.25; margin-top:4px; }
+.tile-sub { color:var(--ink-2); font-size:12px; margin-top:2px; }
+.grid-2 { display:grid; grid-template-columns:1.15fr 0.85fr; gap:18px; align-items:start; }
+.event-card { border:1px solid var(--hair); border-left:4px solid var(--accent); border-radius:10px; padding:16px 18px; margin-bottom:14px; background:#fff; }
+.event-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+.cell { font-weight:700; font-size:16px; margin-right:8px; }
+.rule { color:var(--ink-2); font-size:12px; }
+.tag { display:inline-block; background:#eef4fb; color:#1757ac; border-radius:999px; padding:2px 9px; font-size:12px; margin-right:4px; }
+.tag.sev-high { background:#fdecec; color:#a32a2b; }
+.tag.sev-mid { background:#fff4e5; color:#8a5a00; }
+.tag.sev-low { background:#eef7ef; color:#0b6b19; }
+.event-meta { color:var(--ink-2); font-size:12px; margin:8px 0 6px; font-variant-numeric:tabular-nums; }
+.conf-track { height:6px; background:var(--accent-soft); border-radius:999px; margin:6px 0 12px; max-width:280px; overflow:hidden; }
+.conf-fill { height:6px; background:var(--accent); border-radius:999px; }
+ol { margin:6px 0 10px 20px; padding:0; }
+ul.ev-list { margin:6px 0 0 18px; padding:0; color:#333; }
+.ev-id { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:#1757ac; }
+details summary { cursor:pointer; color:#1757ac; font-size:13px; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+th { text-align:left; color:var(--ink-2); font-weight:600; border-bottom:1px solid var(--axis); padding:7px 8px; white-space:nowrap; }
+td { border-bottom:1px solid var(--hair); padding:7px 8px; vertical-align:top; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+td.mono, .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+.table-wrap { overflow-x:auto; }
+.bar-row { display:grid; grid-template-columns:150px 1fr 48px; gap:10px; align-items:center; margin:9px 0; }
+.bar-label { color:var(--ink); font-size:13px; }
+.bar-track { height:18px; background:#f0f4fa; border-radius:4px; overflow:hidden; }
+.bar-fill { height:18px; background:var(--accent); border-radius:0 4px 4px 0; }
+.bar-value { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+.muted { color:var(--ink-2); }
+.empty { border:1px dashed var(--axis); border-radius:10px; padding:20px; color:var(--ink-2); text-align:center; }
+.note { background:#fff8e8; border:1px solid #f3dfb5; color:#6b4a00; border-radius:10px; padding:10px 12px; font-size:12.5px; margin:10px 0 12px; }
+.limits li { margin-bottom:6px; }
+footer { color:var(--ink-2); font-size:12px; text-align:center; margin-top:26px; }
+@media (max-width: 960px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid-2 { grid-template-columns:1fr; } }
+@media print { body { background:#fff; } section, header.hero { break-inside:avoid; } details { display:block; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>多制式无线网络性能治理日报</h1>
+    <p class="sub">报告日（UTC）：<strong>2026-12-17</strong> · 生成时间：2026-12-22T08:52:58Z</p>
+    <div class="badges">
+      <span class="badge">数据截止：2026-12-17T23:59:59Z（UTC）</span>
+      <span class="badge">展示时区：Asia/Shanghai · 2026-12-18 07:59:59</span>
+      <span class="badge neutral">规则版本：2026.12.1</span>
+      <span class="badge neutral">数据字典版本：1.0.0</span>
+      <span class="badge neutral">统计窗口：近 7 日（含报告日）</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>核心指标</h2>
+    <div class="tiles"><div class="tile"><div class="tile-label">近 7 日网络事件</div><div class="tile-value">3</div><div class="tile-sub">已诊断 3 起</div></div><div class="tile"><div class="tile-label">高严重度事件</div><div class="tile-value">2</div><div class="tile-sub">严重度 ≥ 75</div></div><div class="tile"><div class="tile-label">待人工审核建议</div><div class="tile-value">13</div><div class="tile-sub">网络建议 + 当日数据质量建议</div></div><div class="tile"><div class="tile-label">平均规则置信度</div><div class="tile-value">0.95</div><div class="tile-sub">近 7 日主规则建议</div></div><div class="tile"><div class="tile-label">当日数据质量问题</div><div class="tile-value">25</div><div class="tile-sub">近 7 日 177 条</div></div><div class="tile"><div class="tile-label">在线小区</div><div class="tile-value">50</div><div class="tile-sub">数据窗口 2026-11-18 ~ 2026-12-17</div></div></div>
+    <p class="muted" style="margin:12px 0 0;font-size:12px;">口径说明：网络事件来自观测值异常聚合与规则诊断；数据质量问题单列，不混入网络性能异常。</p>
+  </section>
+
+  <section>
+    <h2>证据化建议（近 7 日网络性能事件）</h2>
+    <div class="note">以下建议仅供人工审核，平台不会自动修改、下发或回退任何网络配置。每条结论均引用 evidence_id，可在证据明细与 Dashboard 中复查。</div>
+    
+            <article class="event-card">
+              <div class="event-head">
+                <div><span class="cell">NR_007</span>
+                <span class="tag">容量拥塞</span>
+                <span class="tag sev-high">严重度 高</span></div>
+                <div class="rule">R-CONG-001 · 资源高负荷 / 容量拥塞</div>
+              </div>
+              <div class="event-meta">事件 EVT-NR_007-20261212T0000 · 2026-12-12T00:00:00Z 至 2026-12-16T00:00:00Z · 持续 96 小时 · 置信度 0.95 · 状态：待人工审核（不自动修改配置）</div>
+              <div class="conf-track"><div class="conf-fill" style="width:95%"></div></div>
+              <p><strong>可能原因：</strong>业务量增长或突发话务导致无线资源拥塞，吞吐量下降与接入/保持性能劣化。</p>
+              <p><strong>建议动作：</strong></p><ol><li>核查忙时话务分布与相邻小区负荷，评估负载均衡、扩容或参数优化方案。</li><li>由优化工程师人工评审后按变更流程执行，平台不自动修改配置。</li></ol>
+              <p><strong>验证方法：</strong>优化后连续观察 3 天忙时：资源利用率 P75 低于 0.75 或较基线回落，吞吐量与接入成功率恢复至基线附近。</p>
+              <details><summary>查看证据（5 条）</summary><ul class="ev-list"><li><span class="ev-id">EV-1C55C912C935</span> 资源利用率 在事件窗口内观测均值 0.624 比率，7 日同小时基线均值 0.3138 比率，相对基线 98.9%（观测 96 小时）。</li><li><span class="ev-id">EV-0FDBAEC2B6AA</span> 下行平均吞吐量 在事件窗口内观测均值 61978.7049 kbps，7 日同小时基线均值 75952.3413 kbps，相对基线 -18.4%（观测 96 小时）。</li><li><span class="ev-id">EV-5049CC752645</span> Active 用户数 在事件窗口内观测均值 578.1781 users，7 日同小时基线均值 348.8991 users，相对基线 65.7%（观测 96 小时）。</li><li><span class="ev-id">EV-9A7E568ACF42</span> 小区可用率 在事件窗口内观测均值 1.0 比率，7 日同小时基线均值 1.0 比率，相对基线 0.0%（观测 96 小时）。</li><li><span class="ev-id">EV-A70676D43C9C</span> RDC 结构化告警统计：高负荷告警（RDC-1006）在事件窗口内共 8 次。</li></ul></details>
+            </article>
+            <article class="event-card">
+              <div class="event-head">
+                <div><span class="cell">GSM_009</span>
+                <span class="tag">邻区问题</span>
+                <span class="tag sev-high">严重度 高</span></div>
+                <div class="rule">R-NBR-001 · 邻区关系异常导致切换劣化</div>
+              </div>
+              <div class="event-meta">事件 EVT-GSM_009-20261209T0000 · 2026-12-09T00:00:00Z 至 2026-12-13T00:00:00Z · 持续 96 小时 · 置信度 0.94 · 状态：待人工审核（不自动修改配置）</div>
+              <div class="conf-track"><div class="conf-fill" style="width:94%"></div></div>
+              <p><strong>可能原因：</strong>邻区关系缺失、漏配或变更导致切换失败与掉话率上升。</p>
+              <p><strong>建议动作：</strong></p><ol><li>人工核对 CM 邻区关系快照与变更记录，确认缺失邻区并评估是否需要补配。</li><li>邻区增删必须经过优化工程师评审与变更流程，平台不自动修改邻区配置。</li></ol>
+              <p><strong>验证方法：</strong>邻区关系修复后连续观察 24 小时：切换成功率相对基线恢复至 3 个百分点以内，掉话率恢复至基线附近。</p>
+              <details><summary>查看证据（5 条）</summary><ul class="ev-list"><li><span class="ev-id">EV-5391AD9B892C</span> 切换成功率 在事件窗口内观测均值 0.7033 比率，7 日同小时基线均值 0.9729 比率，相对基线 -27.7%（观测 95 小时）。</li><li><span class="ev-id">EV-8C002631EB19</span> 掉话率/掉线率 在事件窗口内观测均值 0.03 比率，7 日同小时基线均值 0.008 比率，相对基线 273.5%（观测 95 小时）。</li><li><span class="ev-id">EV-F7779F1C7369</span> 接入成功率 在事件窗口内观测均值 0.9911 比率，7 日同小时基线均值 0.9938 比率，相对基线 -0.3%（观测 95 小时）。</li><li><span class="ev-id">EV-BB4D9C7DACCE</span> CM 邻区关系于 2026-12-09T00:00:00Z 变更：邻区数 5 → 4，减少 GSM_008。</li><li><span class="ev-id">EV-CE58CC6BD82C</span> RDC 结构化告警统计：邻区配置异常（RDC-1004）在事件窗口内共 4 次。</li></ul></details>
+            </article>
+            <article class="event-card">
+              <div class="event-head">
+                <div><span class="cell">NR_008</span>
+                <span class="tag">小区退服</span>
+                <span class="tag sev-mid">严重度 中</span></div>
+                <div class="rule">R-OUT-001 · 小区退服 / 业务中断</div>
+              </div>
+              <div class="event-meta">事件 EVT-NR_008-20261216T0600 · 2026-12-16T06:00:00Z 至 2026-12-16T15:00:00Z · 持续 9 小时 · 置信度 0.95 · 状态：待人工审核（不自动修改配置）</div>
+              <div class="conf-track"><div class="conf-fill" style="width:95%"></div></div>
+              <p><strong>可能原因：</strong>小区退服或业务中断，可能由传输链路、硬件故障、停电或割接操作导致。</p>
+              <p><strong>建议动作：</strong></p><ol><li>人工核查 RDC 结构化告警、传输链路、硬件状态与站址供电，确认退服原因。</li><li>按运维流程派单上站处理；处置前不得自动下发参数变更。</li><li>恢复后复核可用率、接入成功率、流量与用户数是否回到基线。</li></ol>
+              <p><strong>验证方法：</strong>处置后连续观察 3 个完整小时：可用率恢复至 0.99 以上、接入成功率恢复至基线附近、流量恢复至基线 80% 以上。</p>
+              <details><summary>查看证据（5 条）</summary><ul class="ev-list"><li><span class="ev-id">EV-8B4616331290</span> 小区可用率 在事件窗口内观测均值 0.0 比率，7 日同小时基线均值 1.0 比率，相对基线 -100.0%（观测 9 小时）。</li><li><span class="ev-id">EV-7C78B3ADCC33</span> 接入成功率 在事件窗口内观测均值 0.0 比率，7 日同小时基线均值 0.9941 比率，相对基线 -100.0%（观测 9 小时）。</li><li><span class="ev-id">EV-721DB67D8C6D</span> 下行流量 在事件窗口内观测均值 91.1357 MB，7 日同小时基线均值 4317.8218 MB，相对基线 -97.9%（观测 9 小时）。</li><li><span class="ev-id">EV-A24E6BB5653F</span> Active 用户数 在事件窗口内观测均值 5.1706 users，7 日同小时基线均值 515.3976 users，相对基线 -99.0%（观测 9 小时）。</li><li><span class="ev-id">EV-1C2845D10FA4</span> RDC 结构化告警统计：小区退服（RDC-1001）在事件窗口内共 9 次。</li></ul></details>
+            </article>
+  </section>
+
+  <section>
+    <h2>基线与插补口径（14 日同时段基线 + 同人群基线）</h2>
+    <p class="muted">基线严格使用前 14 个自然日同本地小时的历史观测值；同人群基线为同制式、同频段、同时段、前 14 日且排除自身；比率类由分子/分母重算，吞吐量按流量加权。插补值逐指标标记，不参与异常判定。</p>
+    <div class='table-wrap'><table><thead><tr><th>事件 ID</th><th>小区</th><th>指标</th><th>观测均值</th><th>14 日同时段基线</th><th>同人群基线</th><th>相对基线</th><th>观测小时</th></tr></thead><tbody><tr><td class='mono'>EVT-GSM_009-20261209T0000</td><td>GSM_009</td><td>切换成功率</td><td class='num'>0.7033</td><td class='num'>0.9729</td><td class='num'>0.9728</td><td class='num'>-27.7%</td><td class='num'>95</td></tr><tr><td class='mono'>EVT-GSM_009-20261209T0000</td><td>GSM_009</td><td>掉话率/掉线率</td><td class='num'>0.0300</td><td class='num'>0.0080</td><td class='num'>0.0082</td><td class='num'>273.5%</td><td class='num'>95</td></tr><tr><td class='mono'>EVT-GSM_009-20261209T0000</td><td>GSM_009</td><td>接入成功率</td><td class='num'>0.9911</td><td class='num'>0.9938</td><td class='num'>0.9935</td><td class='num'>-0.3%</td><td class='num'>95</td></tr><tr><td class='mono'>EVT-NR_007-20261212T0000</td><td>NR_007</td><td>资源利用率</td><td class='num'>0.6240</td><td class='num'>0.3138</td><td class='num'>0.3296</td><td class='num'>98.9%</td><td class='num'>96</td></tr><tr><td class='mono'>EVT-NR_007-20261212T0000</td><td>NR_007</td><td>下行平均吞吐量</td><td class='num'>61,978.7049</td><td class='num'>75,952.3413</td><td class='num'>89,572.0450</td><td class='num'>-18.4%</td><td class='num'>96</td></tr><tr><td class='mono'>EVT-NR_007-20261212T0000</td><td>NR_007</td><td>Active 用户数</td><td class='num'>578.1781</td><td class='num'>348.8991</td><td class='num'>402.5934</td><td class='num'>65.7%</td><td class='num'>96</td></tr><tr><td class='mono'>EVT-NR_007-20261212T0000</td><td>NR_007</td><td>小区可用率</td><td class='num'>1.0000</td><td class='num'>1.0000</td><td class='num'>1.0000</td><td class='num'>0.0%</td><td class='num'>96</td></tr><tr><td class='mono'>EVT-NR_008-20261216T0600</td><td>NR_008</td><td>小区可用率</td><td class='num'>0.0000</td><td class='num'>1.0000</td><td class='num'>1.0000</td><td class='num'>-100.0%</td><td class='num'>9</td></tr><tr><td class='mono'>EVT-NR_008-20261216T0600</td><td>NR_008</td><td>接入成功率</td><td class='num'>0.0000</td><td class='num'>0.9941</td><td class='num'>0.9926</td><td class='num'>-100.0%</td><td class='num'>9</td></tr><tr><td class='mono'>EVT-NR_008-20261216T0600</td><td>NR_008</td><td>下行流量</td><td class='num'>91.1357</td><td class='num'>4,317.8218</td><td class='num'>6,763.1632</td><td class='num'>-97.9%</td><td class='num'>9</td></tr><tr><td class='mono'>EVT-NR_008-20261216T0600</td><td>NR_008</td><td>Active 用户数</td><td class='num'>5.1706</td><td class='num'>515.3976</td><td class='num'>363.4812</td><td class='num'>-99.0%</td><td class='num'>9</td></tr></tbody></table></div>
+    <h3>报告日插补标记统计（不参与异常判定）</h3>
+    <div class='table-wrap'><table><thead><tr><th>指标</th><th>观测小时</th><th>插补小时（已标记、已排除）</th><th>插补占比</th></tr></thead><tbody><tr><td class='mono'>access_success_rate</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>active_users</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>availability_rate</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>coverage_dbm</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>dl_thpt_kbps</td><td class='num'>900</td><td class='num'>8</td><td class='num'>0.88%</td></tr><tr><td class='mono'>dl_traffic_mb</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>drop_rate</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>ho_success_rate</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>interference_dbm</td><td class='num'>1188</td><td class='num'>8</td><td class='num'>0.67%</td></tr><tr><td class='mono'>quality_db</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>resource_utilization_rate</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr><tr><td class='mono'>ul_thpt_kbps</td><td class='num'>901</td><td class='num'>7</td><td class='num'>0.77%</td></tr><tr><td class='mono'>ul_traffic_mb</td><td class='num'>1189</td><td class='num'>7</td><td class='num'>0.59%</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <div class="grid-2">
+      <div>
+        <h2>报告日数据质量问题分布</h2>
+        <div class="bar-row" title="缺失小时记录：6 条"><div class="bar-label">缺失小时记录</div><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><div class="bar-value">6</div></div><div class="bar-row" title="重复记录：3 条"><div class="bar-label">重复记录</div><div class="bar-track"><div class="bar-fill" style="width:50.0%"></div></div><div class="bar-value">3</div></div><div class="bar-row" title="时间戳错位：3 条"><div class="bar-label">时间戳错位</div><div class="bar-track"><div class="bar-fill" style="width:50.0%"></div></div><div class="bar-value">3</div></div><div class="bar-row" title="吞吐量单位混用：3 条"><div class="bar-label">吞吐量单位混用</div><div class="bar-track"><div class="bar-fill" style="width:50.0%"></div></div><div class="bar-value">3</div></div><div class="bar-row" title="非法比率：2 条"><div class="bar-label">非法比率</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-value">2</div></div><div class="bar-row" title="metric_missing：2 条"><div class="bar-label">metric_missing</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-value">2</div></div><div class="bar-row" title="Schema 错误：2 条"><div class="bar-label">Schema 错误</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-value">2</div></div><div class="bar-row" title="未知告警码：2 条"><div class="bar-label">未知告警码</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-value">2</div></div><div class="bar-row" title="conflict：1 条"><div class="bar-label">conflict</div><div class="bar-track"><div class="bar-fill" style="width:16.7%"></div></div><div class="bar-value">1</div></div><div class="bar-row" title="非法时间戳：1 条"><div class="bar-label">非法时间戳</div><div class="bar-track"><div class="bar-fill" style="width:16.7%"></div></div><div class="bar-value">1</div></div>
+        <h3>近 7 日问题数量</h3>
+        <div class="bar-row" title="缺失小时记录：42 条"><div class="bar-label">缺失小时记录</div><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div><div class="bar-value">42</div></div><div class="bar-row" title="重复记录：21 条"><div class="bar-label">重复记录</div><div class="bar-track"><div class="bar-fill" style="width:50.0%"></div></div><div class="bar-value">21</div></div><div class="bar-row" title="时间戳错位：21 条"><div class="bar-label">时间戳错位</div><div class="bar-track"><div class="bar-fill" style="width:50.0%"></div></div><div class="bar-value">21</div></div><div class="bar-row" title="吞吐量单位混用：21 条"><div class="bar-label">吞吐量单位混用</div><div class="bar-track"><div class="bar-fill" style="width:50.0%"></div></div><div class="bar-value">21</div></div><div class="bar-row" title="Schema 错误：15 条"><div class="bar-label">Schema 错误</div><div class="bar-track"><div class="bar-fill" style="width:35.7%"></div></div><div class="bar-value">15</div></div><div class="bar-row" title="非法比率：14 条"><div class="bar-label">非法比率</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-value">14</div></div><div class="bar-row" title="metric_missing：14 条"><div class="bar-label">metric_missing</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-value">14</div></div><div class="bar-row" title="未知告警码：14 条"><div class="bar-label">未知告警码</div><div class="bar-track"><div class="bar-fill" style="width:33.3%"></div></div><div class="bar-value">14</div></div><div class="bar-row" title="conflict：7 条"><div class="bar-label">conflict</div><div class="bar-track"><div class="bar-fill" style="width:16.7%"></div></div><div class="bar-value">7</div></div><div class="bar-row" title="非法时间戳：7 条"><div class="bar-label">非法时间戳</div><div class="bar-track"><div class="bar-fill" style="width:16.7%"></div></div><div class="bar-value">7</div></div><div class="bar-row" title="过期 CM 快照：1 条"><div class="bar-label">过期 CM 快照</div><div class="bar-track"><div class="bar-fill" style="width:2.4%"></div></div><div class="bar-value">1</div></div>
+      </div>
+      <div>
+        <h2>数据质量与网络异常分离声明</h2>
+        <p>重复、缺失、非法比率、单位混用、时间戳错位、Schema 错误经修复或隔离后进入数据质量台账；插补值逐指标标记并排除在异常判定之外。</p>
+        <p>过期 CM 快照不进入配置历史，未知告警码不参与小时聚合；RDC 原始文本为不可信数据，不用于诊断依据。</p>
+        <p class="muted">报告日问题行数占比（按 50 小区 × 24 小时网格估算）：2.08%</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>近 7 日事件清单</h2>
+    <div class="table-wrap"><table><thead><tr><th>事件 ID</th><th>小区</th><th>制式</th><th>开始 (UTC)</th><th>结束 (UTC)</th><th>持续(h)</th><th>严重度</th><th>诊断类别</th><th>主规则</th><th>置信度</th><th>状态</th></tr></thead><tbody><tr><td class='mono'>EVT-NR_007-20261212T0000</td><td>NR_007</td><td>NR</td><td class='mono'>2026-12-12T00:00:00Z</td><td class='mono'>2026-12-16T00:00:00Z</td><td class='num'>96</td><td class='num'>94.6</td><td>容量拥塞</td><td class='mono'>R-CONG-001</td><td class='num'>0.95</td><td>diagnosed</td></tr><tr><td class='mono'>EVT-GSM_009-20261209T0000</td><td>GSM_009</td><td>GSM</td><td class='mono'>2026-12-09T00:00:00Z</td><td class='mono'>2026-12-13T00:00:00Z</td><td class='num'>96</td><td class='num'>94.2</td><td>邻区问题</td><td class='mono'>R-NBR-001</td><td class='num'>0.94</td><td>diagnosed</td></tr><tr><td class='mono'>EVT-NR_008-20261216T0600</td><td>NR_008</td><td>NR</td><td class='mono'>2026-12-16T06:00:00Z</td><td class='mono'>2026-12-16T15:00:00Z</td><td class='num'>9</td><td class='num'>74.9</td><td>小区退服</td><td class='mono'>R-OUT-001</td><td class='num'>0.95</td><td>diagnosed</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>报告日 ETL 处理审计</h2>
+    <div class="table-wrap"><table><thead><tr><th>数据集</th><th>步骤</th><th>处理前行数</th><th>处理后行数</th><th>修复数</th><th>隔离数</th><th>新增行</th><th>问题占比</th><th>耗时(ms)</th></tr></thead><tbody><tr><td>cm_config</td><td class='mono'>bronze_load</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.0</td></tr><tr><td>cm_config</td><td class='mono'>schema_validation</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>2.6</td></tr><tr><td>cm_config</td><td class='mono'>exact_deduplicate</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.0</td></tr><tr><td>cm_config</td><td class='mono'>conflict_resolution</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.0</td></tr><tr><td>cm_config</td><td class='mono'>staleness_check</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>45.7</td></tr><tr><td>cm_config</td><td class='mono'>history_build</td><td class='num'>0</td><td class='num'>57</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>49.3</td></tr><tr><td>cm_neighbors</td><td class='mono'>bronze_load</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.0</td></tr><tr><td>cm_neighbors</td><td class='mono'>schema_validation</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>1.8</td></tr><tr><td>cm_neighbors</td><td class='mono'>exact_deduplicate</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.0</td></tr><tr><td>cm_neighbors</td><td class='mono'>conflict_resolution</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.0</td></tr><tr><td>cm_neighbors</td><td class='mono'>staleness_check</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.3</td></tr><tr><td>cm_neighbors</td><td class='mono'>history_build</td><td class='num'>0</td><td class='num'>57</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>35.4</td></tr><tr><td>pm</td><td class='mono'>bronze_load</td><td class='num'>1,199</td><td class='num'>1,199</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.0</td></tr><tr><td>pm</td><td class='mono'>schema_validation</td><td class='num'>1,199</td><td class='num'>1,197</td><td class='num'>0</td><td class='num'>2</td><td class='num'>0</td><td class='num'>0.17%</td><td class='num'>86.4</td></tr><tr><td>pm</td><td class='mono'>timestamp_alignment</td><td class='num'>1,197</td><td class='num'>1,196</td><td class='num'>3</td><td class='num'>1</td><td class='num'>0</td><td class='num'>0.33%</td><td class='num'>45.6</td></tr><tr><td>pm</td><td class='mono'>exact_deduplicate</td><td class='num'>1,196</td><td class='num'>1,193</td><td class='num'>3</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.25%</td><td class='num'>101.7</td></tr><tr><td>pm</td><td class='mono'>conflict_resolution</td><td class='num'>1,193</td><td class='num'>1,191</td><td class='num'>0</td><td class='num'>2</td><td class='num'>0</td><td class='num'>0.08%</td><td class='num'>4.5</td></tr><tr><td>pm</td><td class='mono'>unit_normalization</td><td class='num'>1,191</td><td class='num'>1,191</td><td class='num'>3</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.25%</td><td class='num'>1.3</td></tr><tr><td>pm</td><td class='mono'>range_validation</td><td class='num'>1,191</td><td class='num'>1,189</td><td class='num'>0</td><td class='num'>2</td><td class='num'>0</td><td class='num'>0.17%</td><td class='num'>8.5</td></tr><tr><td>pm</td><td class='mono'>time_axis_alignment</td><td class='num'>1,189</td><td class='num'>1,200</td><td class='num'>0</td><td class='num'>0</td><td class='num'>11</td><td class='num'>0.00%</td><td class='num'>6.5</td></tr><tr><td>pm</td><td class='mono'>metric_missing_handling</td><td class='num'>1,200</td><td class='num'>1,200</td><td class='num'>93</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.67%</td><td class='num'>40.7</td></tr><tr><td>rdc</td><td class='mono'>bronze_load</td><td class='num'>8</td><td class='num'>8</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.0</td></tr><tr><td>rdc</td><td class='mono'>schema_validation</td><td class='num'>8</td><td class='num'>8</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>5.3</td></tr><tr><td>rdc</td><td class='mono'>exact_deduplicate</td><td class='num'>8</td><td class='num'>8</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>2.1</td></tr><tr><td>rdc</td><td class='mono'>conflict_resolution</td><td class='num'>8</td><td class='num'>8</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>0.9</td></tr><tr><td>rdc</td><td class='mono'>code_validation</td><td class='num'>8</td><td class='num'>8</td><td class='num'>0</td><td class='num'>2</td><td class='num'>0</td><td class='num'>25.00%</td><td class='num'>1.6</td></tr><tr><td>rdc</td><td class='mono'>hourly_interval_aggregation</td><td class='num'>199</td><td class='num'>21</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0.00%</td><td class='num'>75.5</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>报告日数据质量明细（前 80 条）</h2>
+    <div class="table-wrap"><table><thead><tr><th>DQ ID</th><th>数据源</th><th>问题类型</th><th>小区</th><th>时间 (UTC)</th><th>字段</th><th>动作</th><th>严重度</th></tr></thead><tbody><tr><td class='mono'>DQ-54B80CCB9A34</td><td>pm</td><td>conflict</td><td>UMTS_005</td><td class='mono'>2026-12-17T21:00:00Z</td><td class='mono'>quality_db</td><td>quarantined_conflict</td><td>high</td></tr><tr><td class='mono'>DQ-11CE600B9508</td><td>pm</td><td>重复记录</td><td>LTE_009</td><td class='mono'>2026-12-17T21:00:00Z</td><td class='mono'>row</td><td>deduplicated</td><td>low</td></tr><tr><td class='mono'>DQ-099DF21FDE3A</td><td>pm</td><td>重复记录</td><td>LTE_010</td><td class='mono'>2026-12-17T23:00:00Z</td><td class='mono'>row</td><td>deduplicated</td><td>low</td></tr><tr><td class='mono'>DQ-7A12E36D8A3F</td><td>pm</td><td>重复记录</td><td>NR_013</td><td class='mono'>2026-12-17T10:00:00Z</td><td class='mono'>row</td><td>deduplicated</td><td>low</td></tr><tr><td class='mono'>DQ-EA08B30B51FB</td><td>pm</td><td>非法比率</td><td>LTE_011</td><td class='mono'>2026-12-17T00:00:00Z</td><td class='mono'>ho_success_rate</td><td>quarantined</td><td>high</td></tr><tr><td class='mono'>DQ-6E05F3896F29</td><td>pm</td><td>非法比率</td><td>UMTS_002</td><td class='mono'>2026-12-17T07:00:00Z</td><td class='mono'>resource_utilization_rate</td><td>quarantined</td><td>high</td></tr><tr><td class='mono'>DQ-EE58C6721F75</td><td>pm</td><td>metric_missing</td><td>GSM_007</td><td class='mono'>2026-12-17T18:00:00Z</td><td class='mono'>interference_dbm</td><td>imputed_flagged</td><td>medium</td></tr><tr><td class='mono'>DQ-917FFFD412E1</td><td>pm</td><td>metric_missing</td><td>NR_008</td><td class='mono'>2026-12-17T04:00:00Z</td><td class='mono'>dl_thpt</td><td>imputed_flagged</td><td>medium</td></tr><tr><td class='mono'>DQ-F11399F13523</td><td>pm</td><td>缺失小时记录</td><td>LTE_004</td><td class='mono'>2026-12-17T05:00:00Z</td><td class='mono'>row</td><td>left_null</td><td>medium</td></tr><tr><td class='mono'>DQ-F5B675E9DC38</td><td>pm</td><td>缺失小时记录</td><td>LTE_004</td><td class='mono'>2026-12-17T06:00:00Z</td><td class='mono'>row</td><td>left_null</td><td>medium</td></tr><tr><td class='mono'>DQ-423660E85946</td><td>pm</td><td>缺失小时记录</td><td>LTE_004</td><td class='mono'>2026-12-17T07:00:00Z</td><td class='mono'>row</td><td>left_null</td><td>medium</td></tr><tr><td class='mono'>DQ-01D48D1AA2DA</td><td>pm</td><td>缺失小时记录</td><td>NR_002</td><td class='mono'>2026-12-17T04:00:00Z</td><td class='mono'>row</td><td>imputed_flagged</td><td>medium</td></tr><tr><td class='mono'>DQ-3613D3A28864</td><td>pm</td><td>缺失小时记录</td><td>NR_010</td><td class='mono'>2026-12-17T03:00:00Z</td><td class='mono'>row</td><td>imputed_flagged</td><td>medium</td></tr><tr><td class='mono'>DQ-756D5E1A8C19</td><td>pm</td><td>缺失小时记录</td><td>UMTS_010</td><td class='mono'>2026-12-17T05:00:00Z</td><td class='mono'>row</td><td>imputed_flagged</td><td>medium</td></tr><tr><td class='mono'>DQ-53002ADB17B5</td><td>pm</td><td>Schema 错误</td><td>LTE_999</td><td class='mono'>2026-12-17T04:00:00Z</td><td class='mono'>cell_id</td><td>quarantined</td><td>high</td></tr><tr><td class='mono'>DQ-A7F62CAA33E6</td><td>pm</td><td>Schema 错误</td><td>NR_014</td><td class='mono'>2026-12-17T14:00:00Z</td><td class='mono'>tech</td><td>quarantined</td><td>high</td></tr><tr><td class='mono'>DQ-27BAB64581BD</td><td>pm</td><td>非法时间戳</td><td>LTE_007</td><td class='mono'>2026-12-17T20:30:00Z</td><td class='mono'>ts</td><td>quarantined</td><td>medium</td></tr><tr><td class='mono'>DQ-921585111364</td><td>pm</td><td>时间戳错位</td><td>LTE_001</td><td class='mono'>2026-12-17T17:00:00Z</td><td class='mono'>ts</td><td>repaired</td><td>medium</td></tr><tr><td class='mono'>DQ-5AB917C4210A</td><td>pm</td><td>时间戳错位</td><td>NR_003</td><td class='mono'>2026-12-17T16:00:00Z</td><td class='mono'>ts</td><td>repaired</td><td>medium</td></tr><tr><td class='mono'>DQ-734A7B3622B2</td><td>pm</td><td>时间戳错位</td><td>NR_013</td><td class='mono'>2026-12-17T20:00:00Z</td><td class='mono'>ts</td><td>repaired</td><td>medium</td></tr><tr><td class='mono'>DQ-42103354DB1E</td><td>pm</td><td>吞吐量单位混用</td><td>NR_006</td><td class='mono'>2026-12-17T09:00:00Z</td><td class='mono'>dl_thpt,ul_thpt</td><td>repaired</td><td>medium</td></tr><tr><td class='mono'>DQ-0BC7F4F0A48F</td><td>pm</td><td>吞吐量单位混用</td><td>NR_010</td><td class='mono'>2026-12-17T20:00:00Z</td><td class='mono'>dl_thpt,ul_thpt</td><td>repaired</td><td>medium</td></tr><tr><td class='mono'>DQ-18440A670B8D</td><td>pm</td><td>吞吐量单位混用</td><td>UMTS_003</td><td class='mono'>2026-12-17T07:00:00Z</td><td class='mono'>dl_thpt,ul_thpt</td><td>repaired</td><td>medium</td></tr><tr><td class='mono'>DQ-A37890B560D6</td><td>rdc</td><td>未知告警码</td><td>UMTS_005</td><td class='mono'>2026-12-17T08:51:00Z</td><td class='mono'>alarm_code</td><td>quarantined_from_aggregation</td><td>high</td></tr><tr><td class='mono'>DQ-F7B1C155E79A</td><td>rdc</td><td>未知告警码</td><td>UMTS_006</td><td class='mono'>2026-12-17T01:51:00Z</td><td class='mono'>alarm_code</td><td>quarantined_from_aggregation</td><td>high</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>方法与限制</h2>
+    <ul class="limits"><li>数据来源为固定随机种子（seed=20261217）合成数据，仅用于方法演示与可复现验证，不代表真实网络运行情况。</li><li>性能异常仅基于观测值相对“前 7 个自然日、同小区、同本地小时”基线的偏离（稳健 Z-score + IQR + 相对/绝对偏离）；插补值与缺失值已逐指标标记且不参与异常判定。</li><li>持续退化数日后滚动基线会逐步吸收新的水平，因此异常检出与事件起点通常位于退化初期；本报告不将基线适应后的平稳期误报为新异常。</li><li>规则引擎输出为证据化、待人工审核的建议，不构成因果结论，不自动修改、下发或回退任何网络配置。</li><li>数据质量问题与网络性能异常严格分离；过期 CM、未知告警码、被隔离记录不作为网络性能诊断依据，RDC 原始文本为不可信数据且未纳入本报告。</li><li>人工采纳率需由真实评审人填写 data/eval/human_review.csv 后计算；在完成人工评审前，评测结果以空值呈现，不做推测。</li><li>所有业务日与数据截止时间按 UTC 口径；展示时区为 Asia/Shanghai (UTC+8)。</li></ul>
+  </section>
+
+  <footer>本报告由 ranops 自动生成 · 数据截止 2026-12-17T23:59:59Z UTC · 规则版本 2026.12.1 · 仅用于合成数据演示与方法验证</footer>
+</div>
+</body>
+</html>

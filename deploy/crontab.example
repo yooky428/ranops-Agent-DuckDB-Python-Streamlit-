@@ -1,0 +1,9 @@
+# ranops 每日调度示例（安装到 crontab -e 前请按实际路径修改）
+# 说明：
+# - 所有业务日按 UTC 口径；下面在 UTC 01:15 处理前一 UTC 业务日（此时该日原始数据已就绪）。
+# - scripts/run_daily.sh 内部使用 flock 防止重入；ranops 非零退出码原样返回并写入 logs/cron_history.log。
+# - 日志为 JSON Lines：logs/ranops.jsonl；CLI 输出追加到 logs/cron_daily.log。
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+
+15 1 * * * cd /opt/ranops && /opt/ranops/scripts/run_daily.sh >> /opt/ranops/logs/cron.log 2>&1
