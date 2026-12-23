@@ -1,11 +1,12 @@
 # RanInsight Linux cron 示例
-# 安装：crontab deploy/crontab.example（请先按实际路径修改 /home/yyk/project2）
+# 安装：crontab deploy/crontab.example（请先按实际路径修改 RANINSIGHT_ROOT）
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RANINSIGHT_ROOT=/path/to/project2
 
 # 每天 06:30（服务器本地时区，建议 Asia/Shanghai）运行流水线与日报
 # flock 在 scripts/run_daily.sh 内实现，避免上一次任务未结束时重复执行
-30 6 * * * /home/yyk/project2/scripts/run_daily.sh >> /home/yyk/project2/logs/cron.log 2>&1
+30 6 * * * "$RANINSIGHT_ROOT/scripts/run_daily.sh" >> "$RANINSIGHT_ROOT/logs/cron.log" 2>&1
 
 # 可选：每月 1 日 07:00 强制重新生成合成数据并全量重跑（演示可复现性）
-# 0 7 1 * * cd /home/yyk/project2 && RANINSIGHT_REGENERATE=1 ./scripts/run_daily.sh >> /home/yyk/project2/logs/cron.log 2>&1
+# 0 7 1 * * cd "$RANINSIGHT_ROOT" && RANINSIGHT_REGENERATE=1 ./scripts/run_daily.sh >> "$RANINSIGHT_ROOT/logs/cron.log" 2>&1

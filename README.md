@@ -1,10 +1,10 @@
 # RanInsight · 多制式无线网络性能数据治理与优化建议平台
 
-> 一个面向简历/教学展示的端到端无线网络数据分析项目：用 Python 合成 50 个小区的 LTE / NR / GSM 数据，刻意注入数据质量问题，通过 **Python + pandas ETL** 做数据校验与审计，再用 **7 日趋势、相对基线偏离、z-score / IQR 与规则引擎**生成证据化“优化建议”，最终输出 **Streamlit Dashboard、HTML / Excel 日报**，并由 **Linux cron + logging** 自动化运行。
+> 一个固定随机种子、可复现的端到端无线网络数据分析项目：用 Python 合成 50 个小区的 LTE / NR / GSM 数据并注入数据质量问题，通过 **Python + pandas ETL** 完成数据校验与审计，再用 **7 日趋势、相对基线偏离、z-score / IQR 与规则引擎**生成证据化“优化建议”，最终输出 **Streamlit Dashboard、HTML / Excel 日报**，并由 **Linux cron + logging** 自动化运行。
 
 ![Dashboard 截图](docs/screenshots/dashboard.png)
 
-## 项目亮点（可写入简历）
+## 核心能力
 
 - **合成数据与问题注入**：固定随机种子生成 50 小区 × 3 制式（LTE 20 / NR 18 / GSM 12）× 30 天 × 小时级 PM（8 个 KPI）、日快照 CM（功率/倾角/邻区/频段）与 RDC 告警文本；刻意注入重复、缺失、非法比率（>100%）、时间戳 +8h 错位、kbps/Mbps 单位混用与 schema 错误。
 - **可审计 ETL**：`schema 校验 → 去重 → 时间戳对齐 → 单位统一 → 比率/范围校验 → 时间轴补齐 → 缺失插补 → 标记可疑 KPI`，每一步输出处理前后行数、修复/隔离/补齐数量与问题占比；隔离记录与 `dq_issues` 可追溯到源文件。
@@ -25,7 +25,7 @@
 环境要求：Python 3.11+（已在 Python 3.12.3 验证）。
 
 ```bash
-cd /home/yyk/project2
+cd /path/to/project2
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -52,7 +52,7 @@ raninsight report --report-date 2026-12-17          # 基于已有 processed 数
 
 ## 实际运行结果（2026-12-17 报告日，本机实测）
 
-以下为在 `/home/yyk/project2` 实际运行 `raninsight generate-data` + `raninsight run` 的输出（非估算）：
+以下为在项目根目录实际运行 `raninsight generate-data` + `raninsight run` 的输出（非估算）：
 
 | 项目 | 实测值 |
 | --- | --- |
@@ -209,7 +209,7 @@ logs/raninsight.log
 
 ```bash
 chmod +x scripts/run_daily.sh
-crontab deploy/crontab.example   # 请先把示例中的 /home/yyk/project2 改为实际路径
+crontab deploy/crontab.example   # 请先把示例中的 /path/to/project2 改为实际路径
 ```
 
 - `scripts/run_daily.sh` 使用 `flock -n` 防止重入；首次运行且无 `data/raw/manifest.json` 时自动生成合成数据，之后执行 `run`；

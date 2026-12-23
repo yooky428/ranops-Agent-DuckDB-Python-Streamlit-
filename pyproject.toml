@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "raninsight"
 version = "1.0.0"
-description = "多制式无线网络性能数据治理、异常诊断与优化建议平台（合成数据教学/简历项目）"
+description = "多制式无线网络性能数据治理、异常诊断与优化建议平台（固定种子合成数据实验项目）"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
