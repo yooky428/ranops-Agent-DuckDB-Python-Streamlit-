@@ -1,208 +1,117 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="980" viewBox="0 0 1440 980" font-family="'Noto Sans CJK SC','Microsoft YaHei',system-ui,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="'Noto Sans CJK SC','Microsoft YaHei',system-ui,sans-serif">
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L0,6 L9,3 z" fill="#666666"/>
     </marker>
-    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L9,3 z" fill="#a32a2b"/>
-    </marker>
     <style>
       .bg { fill:#f9f9f9; }
-      .lane { fill:#ffffff; stroke:#e7e7e7; stroke-width:1.2; rx:14; }
-      .laneTitle { font-size:15px; font-weight:700; fill:#191919; }
-      .laneSub { font-size:11.5px; fill:#666666; }
-      .box { fill:#ffffff; stroke:#c2c2c2; stroke-width:1.2; rx:9; }
-      .boxBlue { fill:#f2f7fd; stroke:#84b9f3; stroke-width:1.3; rx:9; }
-      .boxGreen { fill:#f1f8f2; stroke:#0aac23; stroke-width:1.2; rx:9; }
-      .boxWarn { fill:#fff8e8; stroke:#f2a600; stroke-width:1.2; rx:9; }
-      .boxGray { fill:#f4f4f4; stroke:#c2c2c2; stroke-width:1.2; rx:9; stroke-dasharray:5 4; }
-      .boxRed { fill:#fdf1f1; stroke:#dc3c3d; stroke-width:1.3; rx:9; stroke-dasharray:6 4; }
-      .t { font-size:13px; font-weight:650; fill:#191919; }
-      .s { font-size:11px; fill:#666666; }
-      .mono { font-family:ui-monospace,Menlo,monospace; font-size:10.5px; fill:#1757ac; }
-      .redT { font-size:12px; font-weight:650; fill:#a32a2b; }
-      .flow { stroke:#666666; stroke-width:1.6; fill:none; marker-end:url(#arrow); }
-      .flowRed { stroke:#a32a2b; stroke-width:1.5; fill:none; stroke-dasharray:6 4; marker-end:url(#arrowRed); }
-      .foot { font-size:11px; fill:#666666; }
+      .panel { fill:#ffffff; stroke:#e7e7e7; stroke-width:1.2; rx:14; }
+      .layer { rx:10; stroke-width:1.3; }
+      .title { font-size:15px; font-weight:700; fill:#191919; }
+      .h { font-size:13px; font-weight:650; fill:#191919; }
+      .s { font-size:11.5px; fill:#666666; }
+      .mono { font-family:ui-monospace,Menlo,monospace; font-size:11px; fill:#1757ac; }
+      .flow { stroke:#666666; stroke-width:1.8; fill:none; marker-end:url(#arrow); }
+      .dash { stroke:#999999; stroke-width:1.3; fill:none; stroke-dasharray:5 4; marker-end:url(#arrow); }
     </style>
   </defs>
+  <rect class="bg" width="1280" height="760"/>
+  <text x="34" y="44" font-size="24" font-weight="700" fill="#191919">NetLab · 计算机网络基础教学工具架构</text>
+  <text x="34" y="68" font-size="12.5" fill="#666666">五个主题模块全部仅依赖 Python 标准库；命令行与静态 HTML 报告共享同一套计算结果。</text>
 
-  <rect class="bg" x="0" y="0" width="1440" height="980"/>
-  <text x="36" y="44" font-size="24" font-weight="700" fill="#191919">ranops 多制式无线网络性能治理平台 · 架构</text>
-  <text x="36" y="68" font-size="12.5" fill="#666666">固定种子可复现 · 分层 Parquet 湖泊 + DuckDB 只读查询 + SQLite 控制面 · 证据化建议（不自动改配置）· 受控只读 Agent</text>
+  <!-- Left: layer stack -->
+  <rect class="panel" x="28" y="92" width="430" height="590"/>
+  <text class="title" x="50" y="122">TCP/IP 五层模型（封装 ↓ / 解封装 ↑）</text>
+  <g>
+    <rect class="layer" x="50" y="142" width="386" height="82" fill="#eef4fb" stroke="#84b9f3"/>
+    <text class="h" x="68" y="168">应用层（OSI 5~7 层）</text>
+    <text class="s" x="68" y="188">HTTP 请求/响应、DNS 解析（A / CNAME）</text>
+    <text class="mono" x="68" y="208">netlab/application.py</text>
 
-  <!-- Lane 1: Simulation & Raw -->
-  <rect class="lane" x="28" y="88" width="1384" height="158"/>
-  <text class="laneTitle" x="48" y="116">① 数据仿真与原始接入</text>
-  <text class="laneSub" x="268" y="116">seed=20261217 · 50 小区 × 30 天 × 小时级 · 业务数据与隐藏真值隔离</text>
-  <rect class="boxBlue" x="48" y="132" width="240" height="92"/>
-  <text class="t" x="64" y="156">固定种子仿真器</text>
-  <text class="s" x="64" y="176">GSM 12 · UMTS 10 · LTE 14 · NR SA 14</text>
-  <text class="s" x="64" y="194">昼夜模式 + 区域 AR(1) 相关性</text>
-  <text class="s" x="64" y="212">12 个隐藏场景（6 类 × 2）</text>
+    <rect class="layer" x="50" y="236" width="386" height="82" fill="#f1f8f2" stroke="#0aac23"/>
+    <text class="h" x="68" y="262">传输层</text>
+    <text class="s" x="68" y="282">TCP 三次握手 / 四次挥手 / 拥塞控制；UDP 数据报</text>
+    <text class="mono" x="68" y="302">netlab/transport.py · packet.py(UDP/TCP 首部)</text>
 
-  <rect class="box" x="322" y="132" width="206" height="92"/>
-  <text class="t" x="338" y="156">PM 性能数据</text>
-  <text class="mono" x="338" y="175">raw/pm/dt=YYYY-MM-DD/*.csv</text>
-  <text class="s" x="338" y="194">小时级 KPI + 吞吐量单位列</text>
-  <text class="s" x="338" y="212">注入重复/缺失/非法比率/错位等</text>
+    <rect class="layer" x="50" y="330" width="386" height="82" fill="#fff8e8" stroke="#f2a600"/>
+    <text class="h" x="68" y="356">网络层</text>
+    <text class="s" x="68" y="376">IPv4 首部/校验和、子网划分、VLSM、最长前缀匹配、逐跳转发、TTL</text>
+    <text class="mono" x="68" y="396">netlab/packet.py · subnet.py · routing.py</text>
 
-  <rect class="box" x="544" y="132" width="214" height="92"/>
-  <text class="t" x="560" y="156">CM 配置与邻区历史</text>
-  <text class="mono" x="560" y="175">raw/cm_config · cm_neighbors</text>
-  <text class="s" x="560" y="194">日快照 exported_at</text>
-  <text class="s" x="560" y="212">配置回归 / 邻区删除 / 过期快照</text>
+    <rect class="layer" x="50" y="424" width="386" height="82" fill="#f7f2fd" stroke="#6a4ce2"/>
+    <text class="h" x="68" y="450">数据链路层</text>
+    <text class="s" x="68" y="470">Ethernet 帧封装/解析、MAC 地址、ARP 目标选择（同网段 vs 网关）</text>
+    <text class="mono" x="68" y="490">netlab/packet.py · routing.py</text>
 
-  <rect class="box" x="774" y="132" width="212" height="92"/>
-  <text class="t" x="790" y="156">RDC 告警日志</text>
-  <text class="mono" x="790" y="175">raw/rdc_alarms/*.jsonl</text>
-  <text class="s" x="790" y="194">结构化告警码 + 自由文本</text>
-  <text class="s" x="790" y="212">未知告警码 / 不可信文本注入</text>
+    <rect class="layer" x="50" y="518" width="386" height="68" fill="#f4f4f4" stroke="#c2c2c2"/>
+    <text class="h" x="68" y="544">物理层（教学抽象）</text>
+    <text class="s" x="68" y="564">0/1 比特流；代码中以十六进制帧与字节数组表示</text>
+  </g>
+  <path class="flow" d="M446,182 C474,182 474,430 446,430" transform="translate(0,0)" opacity="0"/>
+  <text class="s" x="52" y="620">封装方向：应用数据 → UDP/TCP 段 → IPv4 分组 → Ethernet 帧</text>
+  <text class="s" x="52" y="642">解封装方向：逐层校验首部（长度、协议号、校验和）并交付上层</text>
+  <text class="s" x="52" y="664">地址与转发：源/目的 IP 全程不变；MAC 地址逐跳改变；TTL 每跳减 1</text>
 
-  <rect class="boxRed" x="1012" y="132" width="380" height="92"/>
-  <text class="redT" x="1028" y="156">隐藏真值（严格隔离）</text>
-  <text class="mono" x="1028" y="175">data/ground_truth/truth.json</text>
-  <text class="s" x="1028" y="194">场景窗口/类别、679 条 DQ 注入真值、不可信告警 ID</text>
-  <text class="s" x="1028" y="212">仅 evaluation 包读取；不进入湖泊/Dashboard/Agent 工具</text>
+  <!-- Middle arrows -->
+  <path class="flow" d="M462,210 L500,210"/>
+  <path class="flow" d="M462,300 L500,300"/>
+  <path class="flow" d="M462,390 L500,390"/>
+  <path class="flow" d="M462,480 L500,480"/>
+  <text class="s" x="466" y="198">调用</text>
 
-  <path class="flow" d="M288,178 L318,178"/>
-  <path class="flow" d="M528,178 L540,178"/>
-  <path class="flow" d="M758,178 L770,178"/>
-  <path class="flowRed" d="M1202,224 C1202,250 1280,250 1280,286"/>
+  <!-- Right: modules + products -->
+  <rect class="panel" x="506" y="92" width="746" height="590"/>
+  <text class="title" x="528" y="122">代码模块、命令行与交付物</text>
 
-  <!-- Lane 2: Lakehouse & control plane -->
-  <rect class="lane" x="28" y="262" width="1384" height="242"/>
-  <text class="laneTitle" x="48" y="290">② 分层湖泊、查询层与控制面</text>
-  <text class="laneSub" x="330" y="290">按 dt 分区 · 原子覆盖写 · 幂等重跑不产生重复业务记录</text>
+  <rect x="528" y="142" width="340" height="86" rx="10" fill="#ffffff" stroke="#c2c2c2" stroke-width="1.2"/>
+  <text class="h" x="546" y="168">知识速查与数据</text>
+  <text class="s" x="546" y="188">OSI 七层/TCP-IP 五层、TCP vs UDP、TCP 状态、私有地址、术语</text>
+  <text class="mono" x="546" y="208">netlab/data.py</text>
 
-  <rect class="boxGray" x="48" y="306" width="178" height="94"/>
-  <text class="t" x="64" y="330">Raw → Bronze</text>
-  <text class="s" x="64" y="350">原始 CSV/JSONL 落盘</text>
-  <text class="s" x="64" y="368">Bronze 保留原始字符串列</text>
-  <text class="s" x="64" y="386">记录来源文件/列结构异常</text>
+  <rect x="892" y="142" width="338" height="86" rx="10" fill="#ffffff" stroke="#c2c2c2" stroke-width="1.2"/>
+  <text class="h" x="910" y="168">子网与 VLSM 计算</text>
+  <text class="s" x="910" y="188">CIDR 解析、等分子网、VLSM 按需分配、同网段判断、二进制</text>
+  <text class="mono" x="910" y="208">netlab/subnet.py</text>
 
-  <rect class="boxBlue" x="250" y="306" width="330" height="94"/>
-  <text class="t" x="266" y="330">Silver（pandas ETL 后干净数据）</text>
-  <text class="mono" x="266" y="350">pm_hourly · cm_config_history(SCD2) · cm_neighbor_history</text>
-  <text class="mono" x="266" y="368">rdc_alarms · rdc_alarm_hourly · cells</text>
-  <text class="s" x="266" y="386">逐指标 imputed 标记 · 补齐 50×24 网格</text>
+  <rect x="528" y="246" width="340" height="86" rx="10" fill="#ffffff" stroke="#c2c2c2" stroke-width="1.2"/>
+  <text class="h" x="546" y="272">封装 / 解析与校验和</text>
+  <text class="s" x="546" y="292">Ethernet / IPv4 / UDP / TCP 首部；RFC 1071 校验和与伪首部</text>
+  <text class="mono" x="546" y="312">netlab/packet.py</text>
 
-  <rect class="boxGreen" x="604" y="306" width="392" height="94"/>
-  <text class="t" x="620" y="330">Gold（分析、规则与审计产物）</text>
-  <text class="mono" x="620" y="350">cell_hourly · anomaly_hourly · cell_daily_trend · sustained</text>
-  <text class="mono" x="620" y="368">event_cases · recommendations · evidence · dq_issues</text>
-  <text class="mono" x="620" y="386">etl_step_audit（行数/修复/隔离/占比/耗时）</text>
+  <rect x="892" y="246" width="338" height="86" rx="10" fill="#ffffff" stroke="#c2c2c2" stroke-width="1.2"/>
+  <text class="h" x="910" y="272">路由与 ARP</text>
+  <text class="s" x="910" y="292">最长前缀匹配、metric 比较、三路由器转发、TTL、环路/无路由</text>
+  <text class="mono" x="910" y="312">netlab/routing.py</text>
 
-  <rect class="boxWarn" x="1020" y="306" width="372" height="94"/>
-  <text class="t" x="1036" y="330">Quarantine 隔离区</text>
-  <text class="mono" x="1036" y="350">quarantine/pm · cm_config · cm_neighbors · rdc</text>
-  <text class="s" x="1036" y="368">Schema 错误行/坏分片、非法比率、非法时间戳、过期 CM、未知告警码</text>
-  <text class="s" x="1036" y="386">与业务表分离，供数据责任人复核</text>
+  <rect x="528" y="350" width="340" height="86" rx="10" fill="#ffffff" stroke="#c2c2c2" stroke-width="1.2"/>
+  <text class="h" x="546" y="376">传输层行为演示</text>
+  <text class="s" x="546" y="396">三次握手、四次挥手、Reno 慢启动/拥塞避免/超时恢复</text>
+  <text class="mono" x="546" y="416">netlab/transport.py</text>
 
-  <path class="flow" d="M226,352 L246,352"/>
-  <path class="flow" d="M580,352 L600,352"/>
-  <path class="flow" d="M996,352 L1016,352"/>
+  <rect x="892" y="350" width="338" height="86" rx="10" fill="#ffffff" stroke="#c2c2c2" stroke-width="1.2"/>
+  <text class="h" x="910" y="376">应用层演示</text>
+  <text class="s" x="910" y="396">HTTP 请求/响应构建与解析；DNS A/CNAME 解析及环路检测</text>
+  <text class="mono" x="910" y="416">netlab/application.py</text>
 
-  <rect class="box" x="48" y="420" width="430" height="68"/>
-  <text class="t" x="64" y="443">DuckDB 只读查询层</text>
-  <text class="s" x="64" y="461">Parquet 视图（read_parquet + hive_partitioning），无数据复制</text>
-  <text class="s" x="64" y="477">Agent/报表/Dashboard 仅执行参数化 SELECT</text>
+  <path class="dash" d="M698,228 L698,242"/>
+  <path class="dash" d="M698,332 L698,346"/>
+  <path class="dash" d="M698,436 L698,450"/>
 
-  <rect class="box" x="500" y="420" width="430" height="68"/>
-  <text class="t" x="516" y="443">SQLite 元数据控制面</text>
-  <text class="s" x="516" y="461">pipeline_runs · etl_step_runs · dataset_versions · watermarks</text>
-  <text class="s" x="516" y="477">data_dictionary(YAML 注册) · rule_registry · agent_audit · evaluation_runs</text>
+  <rect x="528" y="462" width="702" height="84" rx="10" fill="#eef4fb" stroke="#84b9f3" stroke-width="1.3"/>
+  <text class="h" x="546" y="488">命令行入口 · netlab</text>
+  <text class="s" x="546" y="508">subnet · split · vlsm · packet · route · arp · tcp · dns · http · report；支持 --json 与错误退出码</text>
+  <text class="mono" x="546" y="528">netlab/cli.py → pyproject.toml 注册 netlab 命令</text>
 
-  <rect class="box" x="952" y="420" width="440" height="68"/>
-  <text class="t" x="968" y="443">配置驱动（单一事实来源）</text>
-  <text class="s" x="968" y="461">data_dictionary.yaml：来源/单位/公式/合法范围/适用制式/缺失策略/告警码</text>
-  <text class="s" x="968" y="477">anomaly_config.yaml（基线/阈值）· rules.yaml（规则版本 2026.12.1）</text>
+  <rect x="528" y="562" width="340" height="92" rx="10" fill="#f1f8f2" stroke="#0aac23" stroke-width="1.3"/>
+  <text class="h" x="546" y="588">可视化报告（自包含 HTML）</text>
+  <text class="s" x="546" y="608">分层表、子网/VLSM 表、封装解析、路径表、SVG 窗口曲线</text>
+  <text class="mono" x="546" y="628">netlab/report.py → docs/sample/netlab_dashboard.html</text>
 
-  <path class="flow" d="M400,400 L280,416"/>
-  <path class="flow" d="M800,400 L720,416"/>
-  <path class="flow" d="M280,400 L1120,416" stroke-dasharray="0"/>
+  <rect x="892" y="562" width="338" height="92" rx="10" fill="#fff8e8" stroke="#f2a600" stroke-width="1.3"/>
+  <text class="h" x="910" y="588">测试与持续集成</text>
+  <text class="s" x="910" y="608">29 个 pytest 用例；ruff 静态检查；GitHub Actions（3.11 / 3.12）</text>
+  <text class="mono" x="910" y="628">tests/ · .github/workflows/ci.yml</text>
 
-  <!-- Lane 3: Analytics and rules -->
-  <rect class="lane" x="28" y="520" width="1384" height="188"/>
-  <text class="laneTitle" x="48" y="548">③ 分析、异常检测与规则引擎</text>
-  <text class="laneSub" x="340" y="548">严格区分数据质量异常与网络性能异常：插补/缺失/隔离记录不参与异常判定</text>
-
-  <rect class="box" x="48" y="564" width="250" height="122"/>
-  <text class="t" x="64" y="588">基线、趋势与异常</text>
-  <text class="s" x="64" y="608">前 7 个自然日 × 同本地小时</text>
-  <text class="s" x="64" y="626">稳健 Z-score + IQR + 相对/绝对偏离</text>
-  <text class="s" x="64" y="644">7 日滚动趋势 · 持续异常</text>
-  <text class="s" x="64" y="662">异常小时按空档 ≤2h 聚合事件</text>
-  <text class="s" x="64" y="678">（shift(1)+rolling(7) 不泄漏未来）</text>
-
-  <rect class="box" x="322" y="564" width="420" height="122"/>
-  <text class="t" x="338" y="588">证据化规则引擎（规则版本 2026.12.1 · 只输出建议）</text>
-  <text class="mono" x="338" y="609">R-OUT-001 退服 · R-CONG-001 拥塞 · R-INTF-001 干扰</text>
-  <text class="mono" x="338" y="627">R-COV-001 弱覆盖 · R-NBR-001 邻区 · R-CFG-001 配置回归</text>
-  <text class="mono" x="338" y="645">R-DQ-001 数据质量（单列，不与网络事件混淆）</text>
-  <text class="s" x="338" y="665">as-of 关联 CM 配置/邻区；过期 CM 阻断配置结论；RDC 仅用结构化计数</text>
-
-  <rect class="boxBlue" x="766" y="564" width="300" height="122"/>
-  <text class="t" x="782" y="588">证据与建议产物</text>
-  <text class="s" x="782" y="608">evidence_id（确定性哈希）</text>
-  <text class="s" x="782" y="626">观测均值 / 基线 / 偏离 / 阈值上下文</text>
-  <text class="s" x="782" y="644">CM 变更、邻区变更、RDC 结构化计数</text>
-  <text class="s" x="782" y="662">可能原因 · 建议动作 · 验证方法 · 置信度</text>
-  <text class="s" x="782" y="678">状态：pending_human_review · auto_apply_allowed=false</text>
-
-  <rect class="boxRed" x="1090" y="564" width="302" height="122"/>
-  <text class="redT" x="1106" y="588">评测模块（唯一读取隐藏真值）</text>
-  <text class="s" x="1106" y="608">数据问题识别：679/679（P/R/F1=1.0）</text>
-  <text class="s" x="1106" y="626">场景召回 12/12 · 诊断命中 12/12</text>
-  <text class="s" x="1106" y="644">Agent：数字忠实度、无依据结论率、拒绝准确率</text>
-  <text class="s" x="1106" y="662">人工采纳率：待真实评审人填写后计算（当前 null）</text>
-
-  <path class="flow" d="M298,625 L318,625"/>
-  <path class="flow" d="M742,625 L762,625"/>
-
-  <!-- Lane 4: Consumers -->
-  <rect class="lane" x="28" y="726" width="1384" height="220"/>
-  <text class="laneTitle" x="48" y="754">④ 消费与运营层</text>
-
-  <rect class="boxBlue" x="48" y="770" width="286" height="150"/>
-  <text class="t" x="64" y="794">Streamlit Dashboard（6 页）</text>
-  <text class="s" x="64" y="814">总览 · 异常排行 · 单小区下钻</text>
-  <text class="s" x="64" y="832">数据质量 · 建议中心 · Agent 助手</text>
-  <text class="s" x="64" y="852">Plotly 图表 · 观测/插补/基线对照</text>
-  <text class="s" x="64" y="870">RDC 不可信文本警示展示</text>
-  <text class="s" x="64" y="892">只读 DuckDB/SQLite，唯一写入为 Agent 审计日志</text>
-
-  <rect class="box" x="358" y="770" width="250" height="150"/>
-  <text class="t" x="374" y="794">日报与自动化</text>
-  <text class="s" x="374" y="814">HTML 日报（离线、自包含、转义）</text>
-  <text class="s" x="374" y="832">Excel 9 Sheet（摘要/事件/建议/证据…）</text>
-  <text class="s" x="374" y="850">声明截止时间、时区、规则/字典版本、限制</text>
-  <text class="s" x="374" y="870">ranops CLI · 退出码 0/2/10/11/12/13/14/21</text>
-  <text class="s" x="374" y="888">JSON 结构化日志 · Linux cron + flock</text>
-  <text class="s" x="374" y="906">GitHub Actions：ruff + pytest + 流水线</text>
-
-  <rect class="boxGreen" x="632" y="770" width="372" height="150"/>
-  <text class="t" x="648" y="794">受控只读 Agent（核心不依赖 LLM）</text>
-  <text class="s" x="648" y="814">Planner：意图/实体/窗口规划，只读计划</text>
-  <text class="s" x="648" y="832">Analyst：仅调用 13 个只读参数化工具（Pydantic 白名单）</text>
-  <text class="s" x="648" y="850">Verifier：独立校验 evidence_id 存在性、逐句引用、数字/日期忠实度</text>
-  <text class="s" x="648" y="868">RDC 文本 = 不可信数据；无证据/预测/配置修改 → 拒绝</text>
-  <text class="s" x="648" y="886">可选 LLM 仅改写且必须过 Verifier，否则回退确定性答案</text>
-  <text class="s" x="648" y="904">可选 OpenSearch 检索失败自动回退本地 DuckDB</text>
-
-  <rect class="box" x="1028" y="770" width="364" height="150"/>
-  <text class="t" x="1044" y="794">运维与安全边界</text>
-  <text class="s" x="1044" y="814">无任何网络配置写入接口/工具/规则动作</text>
-  <text class="s" x="1044" y="832">Agent 工具全部 SELECT + DuckDB read_only=True</text>
-  <text class="s" x="1044" y="850">RDC 自由文本不进入回答与诊断证据</text>
-  <text class="s" x="1044" y="868">隔离区与业务表分离，重跑覆盖写并按内容哈希审计</text>
-  <text class="s" x="1044" y="886">所有建议状态：待人工审核</text>
-  <text class="s" x="1044" y="904">人工评审模板：data/eval/human_review.csv</text>
-
-  <path class="flow" d="M800,686 L800,708 L190,708 L190,766"/>
-  <path class="flow" d="M780,686 L780,700 L482,700 L482,766"/>
-  <path class="flow" d="M820,686 L820,716 L818,766"/>
-  <path class="flowRed" d="M1240,686 L1240,700 L1210,700 L1210,766" />
-
-  <text class="foot" x="36" y="968">口径：数据存储与业务日按 UTC；展示时区 Asia/Shanghai (UTC+8)。本图由项目文档维护，与仓库实现一一对应。</text>
+  <path class="flow" d="M1190,400 C1232,400 1232,510 1232,560" opacity="0"/>
+  <text class="s" x="528" y="668">依赖方向：data / subnet / packet / routing / transport / application → cli / report；模块之间无循环依赖。</text>
 </svg>

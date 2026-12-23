@@ -6,10 +6,6 @@ __pycache__/
 .ruff_cache/
 build/
 dist/
-data/
-ground_truth/
-logs/
 reports/
 *.tmp
 .DS_Store
-!.streamlit/config.toml

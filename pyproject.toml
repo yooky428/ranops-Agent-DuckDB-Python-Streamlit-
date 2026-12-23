@@ -3,31 +3,18 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ranops"
+name = "netlab"
 version = "1.0.0"
-description = "多制式无线网络性能治理、异常诊断与智能体运营平台"
+description = "NetLab：以计算机网络基础知识为主的教学型实验与可视化工具"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = [
-  "pandas>=2.2",
-  "pyarrow>=16.0",
-  "duckdb>=1.2",
-  "pydantic>=2.7",
-  "PyYAML>=6.0",
-  "streamlit>=1.39",
-  "plotly>=5.24",
-  "openpyxl>=3.1",
-  "XlsxWriter>=3.2",
-]
+dependencies = []
 
 [project.optional-dependencies]
-dev = [
-  "pytest>=8.0",
-  "ruff>=0.6",
-]
+dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [project.scripts]
-ranops = "ranops.cli:entrypoint"
+netlab = "netlab.cli:entrypoint"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -36,15 +23,12 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
-filterwarnings = [
-  "ignore::DeprecationWarning",
-]
 
 [tool.ruff]
-line-length = 160
+line-length = 140
 target-version = "py311"
-src = ["src", "tests", "dashboard"]
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
-ignore = ["E501", "B008", "E402", "B905", "B023"]
+ignore = ["E501", "B008"]
