@@ -1,28 +1,33 @@
-name: ci
+name: CI
 
 on:
   push:
+    branches: [main, master]
   pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Unit tests (pytest)
+        run: pytest
+      - name: Smoke pipeline (generate-data + run)
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-      - name: Lint
-        run: ruff check src tests
-      - name: Test
-        run: pytest -q
-      - name: Generate sample dashboard
-        run: netlab report --output reports/netlab_dashboard.html
+          raninsight generate-data
+          raninsight run
+      - name: Upload sample reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-reports
+          path: |
+            reports/daily_report_*.html
+            reports/daily_report_*.xlsx

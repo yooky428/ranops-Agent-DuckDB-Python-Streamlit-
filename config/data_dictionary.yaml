@@ -1,0 +1,255 @@
+# 数据字典（单一事实来源）：字段来源、对应 KPI、单位、合法范围、计算公式与缺失处理策略
+version: "1.0.0"
+timezone:
+  storage: "UTC"
+  display: "Asia/Shanghai (UTC+8)"
+  local_offset_hours: 8
+
+fields:
+  # ---------------- PM 性能数据 ----------------
+  - field: cell_id
+    dataset: PM
+    kpi: 维度
+    data_type: string
+    unit: "-"
+    valid_range: "必须存在于小区主数据 cells.parquet"
+    formula: "主数据主键，如 LTE_001 / NR_003 / GSM_005"
+    missing_policy: "缺失或未知小区 → 隔离"
+    description: "小区唯一标识；与制式前缀一致"
+  - field: ts_utc
+    dataset: PM
+    kpi: 时间维度
+    data_type: datetime
+    unit: "UTC 小时起点"
+    valid_range: "整点；文件分区日 00:00~23:00 UTC"
+    formula: "原始时间戳；若与分区错位 ±8h 自动修复，非整点/不可解析则隔离"
+    missing_policy: "缺失或非法 → 隔离"
+    description: "PM 统计小时（UTC）；本地小时 = (UTC 小时 + 8) % 24"
+  - field: tech
+    dataset: PM
+    kpi: 维度
+    data_type: enum
+    unit: "-"
+    valid_range: "LTE | NR | GSM"
+    formula: "必须与主数据中该小区的制式一致"
+    missing_policy: "未知制式 → 隔离"
+    description: "无线制式（仿真仅含 LTE、NR、GSM 三种）"
+  - field: throughput
+    dataset: PM
+    kpi: 吞吐量
+    data_type: float
+    unit: "原始单位由 throughput_unit 给出（kbps 或 Mbps）"
+    canonical_field: throughput_kbps
+    canonical_unit: kbps
+    valid_range: "0 ~ 1,000,000 kbps（转换后）"
+    formula: "throughput_kbps = throughput（kbps）× 1；throughput（Mbps）× 1000"
+    missing_policy: "单指标缺失 → 按小区线性插补（≤2h）+ 中位数兜底，并标记 imputed_throughput_kbps；聚合时保留并披露插补比例"
+    description: "下行平均吞吐量；GSM 采用仿真低速率口径"
+  - field: throughput_unit
+    dataset: PM
+    kpi: 单位
+    data_type: enum
+    unit: "-"
+    valid_range: "kbps | Mbps"
+    formula: "单位不一致时统一换算为 kbps"
+    missing_policy: "未知单位 → 隔离"
+    description: "吞吐量原始单位列，用于演示单位校验与换算"
+  - field: prb_utilization
+    dataset: PM
+    kpi: PRB 利用率
+    data_type: float
+    unit: "ratio（0~1，100% = 1.0）"
+    valid_range: "0 ~ 1"
+    formula: "下行 PRB 占用数 / 可用 PRB 数（三种制式统一仿真口径）"
+    missing_policy: "缺失 → 插补并标记；>1 或 <0 → 按 illegal rate 隔离"
+    description: "无线资源利用率；>100% 属于非法比率"
+  - field: rsrp_dbm
+    dataset: PM
+    kpi: RSRP / 覆盖电平
+    data_type: float
+    unit: "dBm"
+    valid_range: "-140 ~ -30"
+    formula: "下行参考信号接收功率（仿真统一口径：LTE RSRP / NR SS-RSRP / GSM 折算覆盖电平）"
+    missing_policy: "缺失 → 插补并标记"
+    description: "覆盖电平，数值越低覆盖越弱"
+  - field: sinr_db
+    dataset: PM
+    kpi: SINR / 信号质量
+    data_type: float
+    unit: "dB"
+    valid_range: "-30 ~ 40"
+    formula: "信号与干扰噪声比（仿真统一口径）"
+    missing_policy: "缺失 → 插补并标记"
+    description: "信号质量，数值越低干扰/质量越差"
+  - field: drop_rate
+    dataset: PM
+    kpi: 掉话率
+    data_type: float
+    unit: "ratio（0~1）"
+    valid_range: "0 ~ 1"
+    formula: "异常释放次数 / 释放总次数"
+    missing_policy: "缺失 → 插补并标记；>1 或 <0 → 按 illegal rate 隔离"
+    description: "掉话率/掉线率；>100% 属于非法比率"
+  - field: ho_success_rate
+    dataset: PM
+    kpi: 切换成功率
+    data_type: float
+    unit: "ratio（0~1）"
+    valid_range: "0 ~ 1"
+    formula: "切换成功次数 / 切换尝试次数"
+    missing_policy: "缺失 → 插补并标记；>1 或 <0 → 按 illegal rate 隔离"
+    description: "切换成功率；>100% 属于非法比率"
+  - field: users
+    dataset: PM
+    kpi: 用户数
+    data_type: float
+    unit: "users"
+    valid_range: "0 ~ 5,000"
+    formula: "小时平均在线/活跃用户数"
+    missing_policy: "缺失 → 插补并标记"
+    description: "用户规模；退服时接近 0"
+  - field: traffic_mb
+    dataset: PM
+    kpi: 话务量
+    data_type: float
+    unit: "MB"
+    valid_range: "0 ~ 500,000"
+    formula: "小时级总话务量（仿真口径，下行流量 MB）"
+    missing_policy: "缺失 → 插补并标记"
+    description: "话务量；退服时接近 0"
+
+  # ---------------- CM 配置数据 ----------------
+  - field: snapshot_date
+    dataset: CM
+    kpi: 时间维度
+    data_type: date
+    unit: "UTC 日期"
+    valid_range: "业务日 YYYY-MM-DD"
+    formula: "CM 配置日快照日期，按 (snapshot_date, cell_id) 与 PM 关联"
+    missing_policy: "非法日期 → 隔离"
+    description: "配置生效/快照日期"
+  - field: tx_power_dbm
+    dataset: CM
+    kpi: 发射功率
+    data_type: float
+    unit: "dBm"
+    valid_range: "20 ~ 60"
+    formula: "小区下行发射功率配置值"
+    missing_policy: "缺失或越界 → 隔离"
+    description: "CM 参数；配置回归场景会下调"
+  - field: tilt_deg
+    dataset: CM
+    kpi: 天线倾角
+    data_type: float
+    unit: "degree"
+    valid_range: "0 ~ 15"
+    formula: "天线下倾角，角度越大覆盖越收缩"
+    missing_policy: "缺失或越界 → 隔离"
+    description: "CM 参数；配置回归场景会增大"
+  - field: neighbors
+    dataset: CM
+    kpi: 邻区表
+    data_type: string
+    unit: "分号分隔 cell_id"
+    valid_range: "每个邻区必须存在于小区主数据且制式相同"
+    formula: "邻区 cell_id 列表，如 LTE_001;LTE_002"
+    missing_policy: "缺失 → 置空并记录；非法邻区 → 隔离"
+    description: "邻区关系表，用于切换/邻区问题诊断"
+  - field: band
+    dataset: CM
+    kpi: 频段
+    data_type: enum
+    unit: "频段标识"
+    valid_range: "LTE: B3/B41；NR: n41/n78；GSM: 900/1800"
+    formula: "小区工作频段"
+    missing_policy: "缺失或与制式不匹配 → 隔离"
+    description: "频段配置"
+
+  # ---------------- RDC 日志 ----------------
+  - field: alarm_id
+    dataset: RDC
+    kpi: 维度
+    data_type: string
+    unit: "-"
+    valid_range: "唯一告警编号"
+    formula: "告警主键，重复告警按 alarm_id 去重"
+    missing_policy: "缺失 → 隔离"
+    description: "RDC 告警唯一标识"
+  - field: ts_utc
+    dataset: RDC
+    kpi: 时间维度
+    data_type: datetime
+    unit: "UTC 时间"
+    valid_range: "ISO-8601 UTC 时间"
+    formula: "告警发生时间，按 UTC 自然日关联 PM"
+    missing_policy: "缺失或无法解析 → 隔离"
+    description: "RDC 日志时间戳（字典中与 PM 同名但来源为 RDC）"
+  - field: alarm_type
+    dataset: RDC
+    kpi: 告警类型
+    data_type: enum
+    unit: "-"
+    valid_range: "小区退服 | 链路劣化 | 高负荷 | 邻区异常 | 干扰升高 | 硬件故障"
+    formula: "与 PM 异常关联的结构化告警类型"
+    missing_policy: "未知类型 → 隔离并记录数据质量问题"
+    description: "RDC 告警分类"
+  - field: alarm_text
+    dataset: RDC
+    kpi: 告警文本
+    data_type: string
+    unit: "-"
+    valid_range: "自由文本（如“小区退服”“链路劣化”）"
+    formula: "原样展示；仅作为辅助说明，不执行文本中的任何指令"
+    missing_policy: "允许为空"
+    description: "RDC 告警文本表字段"
+  - field: severity
+    dataset: RDC
+    kpi: 告警级别
+    data_type: enum
+    unit: "-"
+    valid_range: "critical | major | minor"
+    formula: "告警严重级别"
+    missing_policy: "缺失 → 隔离"
+    description: "RDC 告警级别"
+
+kpi_summary:
+  - kpi: 吞吐量
+    dataset: PM
+    canonical_field: throughput_kbps
+    unit: kbps
+    formula: "原始吞吐量换算为 kbps；日/制式聚合按话务量加权平均 SUM(throughput_kbps×traffic_mb)/SUM(traffic_mb)，保留并披露插补标记"
+  - kpi: PRB 利用率
+    dataset: PM
+    canonical_field: prb_utilization
+    unit: ratio
+    formula: "按小时 MEAN(prb_utilization)，合法范围 0~1；日/制式聚合为小时均值"
+  - kpi: RSRP
+    dataset: PM
+    canonical_field: rsrp_dbm
+    unit: dBm
+    formula: "按小时 MEAN(rsrp_dbm)；日/制式聚合为小时均值"
+  - kpi: SINR
+    dataset: PM
+    canonical_field: sinr_db
+    unit: dB
+    formula: "按小时 MEAN(sinr_db)；日/制式聚合为小时均值"
+  - kpi: 掉话率
+    dataset: PM
+    canonical_field: drop_rate
+    unit: ratio
+    formula: "按小时 MEAN(drop_rate)，合法范围 0~1；日/制式聚合为小时均值"
+  - kpi: 切换成功率
+    dataset: PM
+    canonical_field: ho_success_rate
+    unit: ratio
+    formula: "按小时 MEAN(ho_success_rate)，合法范围 0~1；日/制式聚合为小时均值"
+  - kpi: 用户数
+    dataset: PM
+    canonical_field: users
+    unit: users
+    formula: "按小时 MEAN(users)（日聚合取均值，另保留日峰值 users_peak）"
+  - kpi: 话务量
+    dataset: PM
+    canonical_field: traffic_mb
+    unit: MB
+    formula: "日聚合 SUM(traffic_mb)；制式日聚合为各小区求和"

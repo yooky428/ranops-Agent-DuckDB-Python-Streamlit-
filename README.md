@@ -1,253 +1,235 @@
-# NetLab：计算机网络基础教学与可视化工具
+# RanInsight · 多制式无线网络性能数据治理与优化建议平台
 
-NetLab 是一个**以计算机网络基础知识为主、低技术门槛**的教学型项目：用纯 Python 标准库实现子网划分、数据包封装解析、路由转发、TCP 连接与拥塞控制、HTTP/DNS 演示，并生成一份自包含的可视化 HTML 报告。运行时**零第三方依赖**，适合网络入门学习、课堂演示和实验课作业。
+> 一个面向简历/教学展示的端到端无线网络数据分析项目：用 Python 合成 50 个小区的 LTE / NR / GSM 数据，刻意注入数据质量问题，通过 **Python + pandas ETL** 做数据校验与审计，再用 **7 日趋势、相对基线偏离、z-score / IQR 与规则引擎**生成证据化“优化建议”，最终输出 **Streamlit Dashboard、HTML / Excel 日报**，并由 **Linux cron + logging** 自动化运行。
 
-> 本项目由原复杂的无线网络治理 / Agent 平台简化而来：移除了 Pandas、DuckDB、Streamlit、LLM、评测流水线等重组件，只保留计算机网络核心知识与最简单的 Python 代码。
+![Dashboard 截图](docs/screenshots/dashboard.png)
 
----
+## 项目亮点（可写入简历）
 
-## 1. 你将学到什么
+- **合成数据与问题注入**：固定随机种子生成 50 小区 × 3 制式（LTE 20 / NR 18 / GSM 12）× 30 天 × 小时级 PM（8 个 KPI）、日快照 CM（功率/倾角/邻区/频段）与 RDC 告警文本；刻意注入重复、缺失、非法比率（>100%）、时间戳 +8h 错位、kbps/Mbps 单位混用与 schema 错误。
+- **可审计 ETL**：`schema 校验 → 去重 → 时间戳对齐 → 单位统一 → 比率/范围校验 → 时间轴补齐 → 缺失插补 → 标记可疑 KPI`，每一步输出处理前后行数、修复/隔离/补齐数量与问题占比；隔离记录与 `dq_issues` 可追溯到源文件。
+- **数据字典驱动**：`config/data_dictionary.yaml` 维护 PM/CM/RDC 每个字段的来源、对应 KPI、单位、合法范围与计算公式，运行时注册进 SQLite `data_dictionary` 表并导出 [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)。
+- **统计 + 规则双引擎**：7 日滚动趋势、前 14 日稳健基线（中位数，严格排除当日及未来）、相对偏离、方向感知 z-score、IQR 围栏；6 条优先级规则把异常日聚合为案例窗口，输出证据数值、可能原因（诊断假设）、建议动作、验证步骤与回滚注意事项。
+- **10 个注入故障场景全部命中**：容量/高负荷、干扰、弱覆盖、退服、邻区异常、配置回归各场景的规则与时间窗口与隐藏真值 10/10 对齐（见 [tests/test_rules.py](tests/test_rules.py)）。
+- **产品化输出**：Streamlit 七个标签页 Dashboard（趋势图、异常小区排行、单小区下钻、数据质量、优化建议、数据字典）、自包含 7 段式 HTML 日报、9 Sheet Excel 日报；示例见 [docs/sample](docs/sample)。
+- **工程化**：按模块拆分的 CLI、`logging` 文件日志、`flock` 防重入 cron 包装脚本、幂等重跑（Parquet 原子覆盖 + 内容哈希登记）、pytest 单元/集成/幂等测试、ruff、GitHub Actions。
 
-| 网络知识点 | 对应功能 | 模块 | 命令 |
-| --- | --- | --- | --- |
-| OSI 七层 vs TCP/IP 五层、封装与解封装 | 分层模型表、每层 PDU/设备/协议 | `data.py` / `report.py` | `netlab report` |
-| IPv4 地址、子网掩码、CIDR | 网络地址、广播地址、可用主机范围、/31 与 /32 特例 | `subnet.py` | `netlab subnet 192.168.10.25/26` |
-| 等分子网与 VLSM | 子网划分、按主机需求变长分配 | `subnet.py` | `netlab split` / `netlab vlsm` |
-| 数据封装与首部格式 | Ethernet / IPv4 / UDP / TCP 首部构建与解析 | `packet.py` | `netlab packet` |
-| 校验和 | RFC 1071 反码求和、IPv4 首部校验、TCP/UDP 伪首部校验 | `packet.py` | `netlab packet` |
-| 最长前缀匹配与路由转发 | 路由表、默认路由、metric、TTL、逐跳路径、环路检测 | `routing.py` | `netlab route` |
-| ARP | 同网段解析目的 MAC，跨网段解析默认网关 MAC | `routing.py` | `netlab arp` |
-| TCP 连接管理 | 三次握手、四次挥手、状态变化 | `transport.py` | `netlab tcp` |
-| TCP 拥塞控制 | 慢启动、拥塞避免、超时丢包恢复（Reno 简化模型） | `transport.py` | `netlab tcp` |
-| 应用层 | HTTP 请求/响应报文、DNS A/CNAME 解析 | `application.py` | `netlab http` / `netlab dns` |
+## 架构
 
----
+![架构图](docs/architecture.svg)
 
-## 2. 架构图与界面
+数据流：`合成数据源 → data/raw 分区文件 → pandas ETL（审计 + 隔离）→ data/processed Parquet → 聚合/趋势/异常检测/规则引擎 → Dashboard / 日报`，同时由 `data/metadata.db` 维护数据字典、ETL 审计、问题明细、流水线运行与数据集版本。
 
-![NetLab 架构图](docs/architecture.svg)
+## 快速开始
 
-报告页面截图（由 `netlab report` 生成的 HTML 实际渲染）：
-
-![NetLab 可视化报告截图](docs/screenshots/dashboard.png)
-
-在线预览示例：[`docs/sample/netlab_dashboard.html`](docs/sample/netlab_dashboard.html)（单文件，无外部脚本/字体/CDN 依赖）。
-
----
-
-## 3. 快速开始
-
-环境要求：Python **3.11+**，运行时无第三方依赖。
+环境要求：Python 3.11+（已在 Python 3.12.3 验证）。
 
 ```bash
-cd project2
-
-# 方式 A：直接运行（无需安装）
-PYTHONPATH=src python -m netlab.cli --help
-PYTHONPATH=src python -m netlab.cli subnet 192.168.10.25/26
-
-# 方式 B：安装为命令（推荐）
+cd /home/yyk/project2
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-netlab --help
 
-# 生成可视化报告并用浏览器打开
-netlab report --output reports/netlab_dashboard.html
+# 1) 生成合成原始数据（默认 seed=20261217，2026-11-18 起 30 天，50 小区）
+raninsight generate-data
+
+# 2) 一条命令运行完整流水线（数据字典 → ETL → 分析 → 规则 → 日报）
+raninsight run
+
+# 3) 启动 Dashboard
+raninsight dashboard
+# 或：streamlit run dashboard/app.py
 ```
 
-也可以不安装直接从源码生成报告：
+> 不想安装包时，也可以使用 `PYTHONPATH=src python -m raninsight.cli generate-data` 与 `PYTHONPATH=src python -m raninsight.cli run`（本机验证即采用这种方式）。
+
+其他命令：
 
 ```bash
-PYTHONPATH=src python -m netlab.cli report --output docs/sample/netlab_dashboard.html
+raninsight run --report-date 2026-12-17 --dry-run   # 只打印执行计划
+raninsight report --report-date 2026-12-17          # 基于已有 processed 数据重生成日报
 ```
 
----
+## 实际运行结果（2026-12-17 报告日，本机实测）
 
-## 4. 命令示例
+以下为在 `/home/yyk/project2` 实际运行 `raninsight generate-data` + `raninsight run` 的输出（非估算）：
 
-所有命令都支持 `--json`，方便脚本处理或课程作业自动判分。
+| 项目 | 实测值 |
+| --- | --- |
+| 小区 / 制式 | 50 个：LTE 20、NR 18、GSM 12 |
+| PM 原始行数 | 36,030 行（含注入重复与缺失整行） |
+| PM 处理后小时网格 | **36,000 行**（50 × 30 天 × 24 小时，业务键唯一） |
+| CM 原始 → 处理后 | 1,530 → 1,500 行（30 条重复快照被去重） |
+| RDC 原始 → 处理后 | 124 → 94 条（30 条重复告警被去重） |
+| 单指标插补 | 270 行（数据完整率 99.25%），全部带 `is_imputed` 标记 |
+| 隔离记录 | 120 行（PM schema/非法比率），保存到 `data/quarantine/` |
+| `dq_issues` 问题记录 | 630 条 |
+| ETL 审计步骤 | 16 步（CM 3 + RDC 3 + PM 9 + join_cm 1） |
+| 规则案例 | 10 个，与 10 个注入故障场景 10/10 对齐 |
+| 近 14 天重点案例 | 6 个（报告日 2026-12-17） |
+| 流水线耗时 | 约 4.5 秒（本机 SSD，无并行） |
+| 测试 / Lint | `pytest` **17 passed**；`ruff check .` 全部通过 |
 
-### 4.1 子网计算
+### PM ETL 步骤审计（来自 `data/processed/etl_audit.parquet`）
 
-```bash
-$ netlab subnet 192.168.10.25/26
-输入 CIDR : 192.168.10.25/26
-网络地址  : 192.168.10.0/26
-子网掩码  : 255.255.255.192（反掩码 0.0.0.63）
-广播地址  : 192.168.10.63
-可用主机  : 192.168.10.1 ~ 192.168.10.62（共 62 个）
-地址总数  : 64；私有地址: 是
+| 步骤 | 处理前 | 处理后 | 修复 | 隔离 | 补齐 | 问题数 | 问题占比 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| extract | 36,030 | 36,030 | 0 | 0 | 0 | 0 | 0.00% |
+| schema_check | 36,030 | 35,970 | 0 | 60 | 0 | 60 | 0.17% |
+| deduplicate | 35,970 | 35,880 | 90 | 0 | 0 | 90 | 0.25% |
+| timestamp_align | 35,880 | 35,880 | 60 | 0 | 0 | 60 | 0.17% |
+| unit_unify | 35,880 | 35,880 | 5,140 | 0 | 0 | 5,140 | 14.33% |
+| range_validate | 35,880 | 35,820 | 0 | 60 | 0 | 60 | 0.17% |
+| time_axis_align | 35,820 | 36,000 | 0 | 0 | 180 | 180 | 0.50% |
+| missing_impute | 36,000 | 36,000 | 1,530 | 0 | 0 | 270 | 0.75% |
+| flag_suspicious_kpi | 36,000 | 36,000 | 0 | 0 | 0 | 166 | 0.46% |
+| join_cm | 36,000 | 36,000 | 0 | 0 | 0 | 0 | 0.00% |
+
+> 说明：`time_axis_align` 补齐 180 行 = 注入的 60 条缺失整行 + 60 条 schema 错误隔离 + 60 条非法比率隔离；E2E 中 `missing_impute` 的修复数 1,530 = 单指标缺失 90 个值 + 补齐行 × 8 指标 1,440 个值。
+
+### 识别出的 10 个规则案例（全量 30 天）
+
+| 规则 | 问题类型 | 小区 | 窗口 | 天数 | 风险分 |
+| --- | --- | --- | --- | ---: | ---: |
+| R-OUT-001 | 退服/业务中断 | NR_010 | 2026-12-13 ~ 2026-12-13 | 1 | 100.0 |
+| R-CFG-001 | 配置变更回归 | NR_006 | 2026-12-06 ~ 2026-12-10 | 5 | 100.0 |
+| R-OUT-001 | 退服/业务中断 | GSM_005 | 2026-12-08 ~ 2026-12-08 | 1 | 100.0 |
+| R-NBR-001 | 邻区配置/切换异常 | LTE_012 | 2026-11-29 ~ 2026-12-03 | 5 | 94.0 |
+| R-INTF-001 | 干扰/质量问题 | LTE_009 | 2026-12-05 ~ 2026-12-09 | 5 | 92.0 |
+| R-INTF-001 | 干扰/质量问题 | NR_003 | 2026-11-24 ~ 2026-11-28 | 5 | 92.0 |
+| R-CAP-001 | 容量/高负荷 | NR_007 | 2026-11-30 ~ 2026-12-04 | 5 | 90.0 |
+| R-CAP-001 | 容量/高负荷 | LTE_004 | 2026-11-28 ~ 2026-12-02 | 5 | 90.0 |
+| R-COV-001 | 弱覆盖 | LTE_008 | 2026-12-03 ~ 2026-12-07 | 5 | 80.0 |
+| R-COV-001 | 弱覆盖 | GSM_006 | 2026-11-26 ~ 2026-11-30 | 5 | 80.0 |
+
+示例日报（直接打开）：[HTML 日报](docs/sample/daily_report_2026-12-17.html) · [Excel 日报](docs/sample/daily_report_2026-12-17.xlsx)。
+
+## 数据与数据字典
+
+- **PM 性能（小时）**：`ts, cell_id, tech, throughput, throughput_unit, prb_utilization, rsrp_dbm, sinr_db, drop_rate, ho_success_rate, users, traffic_mb`。规范单位为吞吐量 kbps、比率 0~1、RSRP dBm、SINR dB、用户数户、话务量 MB。
+- **CM 配置（日快照）**：`snapshot_date, cell_id, tech, tx_power_dbm, tilt_deg, neighbors, band`。
+- **RDC 日志（告警）**：`alarm_id, ts_utc, cell_id, tech, alarm_type, severity, alarm_text`（如“小区退服”“链路劣化”）。
+- 字段来源、对应 KPI、合法范围、计算公式与缺失策略见 [config/data_dictionary.yaml](config/data_dictionary.yaml) 与自动生成的 [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)；运行时同步进 SQLite `data_dictionary` 表。
+
+### 刻意注入的问题（每 30 天约 480 条真值记录）
+
+| 注入类型 | PM | CM | RDC | ETL 处理策略 |
+| --- | ---: | ---: | ---: | --- |
+| 完全重复记录 | 90 | 30 | 30 | 去重保留首条，记录 `duplicate` |
+| 缺失整行 | 60 | — | — | 时间轴对齐补齐 + 插补，记录 `missing_row`（隔离记录补行也会记入，`dq_issues` 共 180 条） |
+| 单指标缺失 | 90 | — | — | 按小区线性插补（最多 2 小时）+ 中位数兜底，打 `imputed_<metric>` 标记 |
+| 非法比率（>100% / 负值） | 60 | — | — | 隔离到 quarantine，记录 `illegal_rate` |
+| 时间戳 +8h 错位 | 60 | — | — | 按文件分区日回退 8h 修复，记录 `timestamp_shift` |
+| 单位不一致（kbps / Mbps） | 5,140 行 | — | — | Mbps × 1000 统一为 kbps，记录 `unit_mixed` |
+| Schema 错误（未知制式 / 非数值） | 60 | — | — | 隔离到 quarantine，记录 `schema_error` |
+
+## 方法说明
+
+### 聚合与趋势
+
+- 按制式、时段（`local_hour = (UTC+8) mod 24`）和小区聚合；
+- 日粒度吞吐量按话务量加权平均，话务量求和，PRB 利用率 / RSRP / SINR / 掉话率 / 切换成功率 / 用户数取小时均值（另保留用户数峰值）；
+- 7 日滚动均值（`ma7_*`）；
+- 基线为**前 14 日稳健中位数**（`shift(1)` 严格排除当日及未来，防止未来数据泄漏与异常污染）；不足 3 天基线不判定异常；
+- 相对偏离 `(当日 - 基线) / |基线|`；z-score `(当日 - 基线) / 前 14 日标准差`；IQR 围栏来自前 14 日 Q1/Q3（1.5×IQR）；
+- 方向感知：吞吐量、RSRP、SINR、切换成功率“越低越差”，PRB 利用率、掉话率“越高越差”；`|z| ≥ 3` 或越过 IQR 围栏即标记异常。
+
+### 规则引擎（规则版本 1.0.0）
+
+优先级：`退服 > 配置回归 > 邻区 > 干扰 > 容量 > 弱覆盖`。配置说明见 [config/rules.yaml](config/rules.yaml)。
+
+| 规则 | 触发条件（有基线时） | 可能原因（诊断假设）与建议方向 |
+| --- | --- | --- |
+| `R-OUT-001` 小区退服 | RDC 含“小区退服”告警，或吞吐量/用户数 < 基线 10% | 核查供电/传输/硬件，恢复后复核邻区补盲 |
+| `R-CFG-001` 配置回归 | 倾角/功率偏离小区常态 ≥3 且 RSRP/吞吐量/SINR 劣化 | 复核变更审批，评估回退倾角/功率 |
+| `R-NBR-001` 邻区异常 | 切换成功率 < 基线 -5pp | 核查邻区表与切换门限/迟滞 |
+| `R-INTF-001` 干扰/质量 | SINR < 基线 -4 dB | 排查干扰源，评估倾角/功率/频点，结合 PRB 评估扩容 |
+| `R-CAP-001` 容量/高负荷 | PRB - 基线 ≥ 8pp 且（吞吐量 < 85% 基线 或 用户数 > 125% 基线） | 扩容/载波聚合/负荷均衡，结合倾角调整 |
+| `R-COV-001` 弱覆盖 | RSRP < 基线 -5 dB | 评估增大功率、减小下倾角或补点 |
+
+每个案例输出：证据数值（日期、指标均值 vs 基线、变化幅度、RDC 告警）、可能原因（明确为诊断假设）、建议动作列表、验证步骤、回滚注意事项、置信度与风险分。**相关性/规则命中不等同于已证实因果，不承诺优化收益。**
+
+## 输出与文件结构
+
 ```
-
-```bash
-$ netlab split 10.0.0.0/16 --count 4
-10.0.0.0/16 等分为 4 个子网：
-  10.0.0.0/18    掩码 255.255.192.0  可用 10.0.0.1 ~ 10.0.63.254（16382 个）  广播 10.0.63.255
-  10.0.64.0/18   掩码 255.255.192.0  可用 10.0.64.1 ~ 10.0.127.254（16382 个） 广播 10.0.127.255
-  10.0.128.0/18  掩码 255.255.192.0  可用 10.0.128.1 ~ 10.0.191.254（16382 个）广播 10.0.191.255
-  10.0.192.0/18  掩码 255.255.192.0  可用 10.0.192.1 ~ 10.0.255.254（16382 个）广播 10.0.255.255
-```
-
-```bash
-$ netlab vlsm 192.168.10.0/24 --requests LAN-A:100,LAN-B:50,WAN:2
-从 192.168.10.0/24 按需分配：
-  LAN-A    需求  100 台 → 192.168.10.0/25    可用 192.168.10.1 ~ 192.168.10.126（126 个）
-  LAN-B    需求   50 台 → 192.168.10.128/26  可用 192.168.10.129 ~ 192.168.10.190（62 个）
-  WAN      需求    2 台 → 192.168.10.192/30  可用 192.168.10.193 ~ 192.168.10.194（2 个）
-```
-
-### 4.2 封装、校验和与解析
-
-```bash
-$ netlab packet --payload "DNS query example.com" --src-port 50000 --dst-port 53
-封装完成，共 63 字节
-  Ethernet : 00:11:22:33:44:55 → AA:BB:CC:DD:EE:FF  EtherType 0x0800
-  IPv4     : 192.168.10.10 → 192.168.30.20  TTL 64  协议 UDP  首部校验 通过
-  UDP      : 50000 → 53  长度 29  校验和 0x3E58  校验 通过
-  载荷     : DNS query example.com
-  十六进制 : ...
-```
-
-代码中可分别调用 `build_ipv4_packet` / `parse_ipv4_packet`、`build_udp_datagram` / `parse_udp_datagram`、`build_tcp_segment` / `parse_tcp_segment`、`build_ethernet_frame` / `parse_ethernet_frame`。若篡改任一校验和字段，解析结果中的 `checksum_valid` 会变为 `False`。
-
-### 4.3 路由与 ARP
-
-```bash
-$ netlab route
-PC-A → Server-B 经 3 台路由器送达（R1 → R2 → R3）。
-  R1: 匹配 0.0.0.0/0 (前缀 /0) → 下一跳 R2，出接口 Gi0/1，TTL 64（默认路由）
-  R2: 匹配 192.168.30.0/24 (前缀 /24) → 下一跳 R3，出接口 Gi0/1，TTL 63
-  R3: 匹配 192.168.30.0/24 (前缀 /24) → 下一跳 direct，出接口 Gi0/1，TTL 62
-ARP: 跨网段：对默认网关 IP 发起 ARP，由路由器逐跳转发
-  ARP 目标 IP 192.168.10.1 → MAC AA:AA:AA:00:00:01
-```
-
-示例拓扑：`PC-A (192.168.10.10) -- R1 --(10.0.12.0/30)-- R2 --(10.0.23.0/30)-- R3 -- Server-B (192.168.30.20)`。`RoutingTable.lookup()` 按最长前缀匹配、同前缀选较小 metric；`simulate_path()` 支持直连交付、无路由、TTL 过期与路由环路检测。
-
-### 4.4 TCP 握手、挥手与拥塞控制
-
-```bash
-$ netlab tcp --rounds 10 --loss-round 6
-TCP 三次握手：
-  1. client → server  SYN  seq=1000 ack=0  状态: SYN_SENT / LISTEN
-  2. server → client  SYN+ACK  seq=5000 ack=1001  状态: SYN_SENT / SYN_RECEIVED
-  3. client → server  ACK  seq=1001 ack=5001  状态: ESTABLISHED / ESTABLISHED
-TCP 四次挥手：
-  1. client → server  FIN+ACK ...  状态: FIN_WAIT_1 / ESTABLISHED
-  ...
-  4. client → server  ACK ...  状态: TIME_WAIT / CLOSED
-TCP Reno 拥塞控制：
-  第 1~5 轮：cwnd = 1, 2, 4, 8, 9（第 4 轮达到 ssthresh=8 后进入拥塞避免）
-  第 6 轮：超时丢包，ssthresh 减半为 5，cwnd 重置为 1
-  第 7~10 轮：cwnd = 1, 2, 4, 5, 6
-```
-
-### 4.5 DNS 与 HTTP
-
-```bash
-$ netlab dns www.example.com
-DNS 解析 www.example.com（结果：a_record）
-  1. 查询 www.example.com 的 A 记录 → CNAME example.com
-  2. 查询 example.com 的 A 记录 → 93.184.216.34
-最终地址：93.184.216.34
-
-$ netlab http
-GET /index.html HTTP/1.1
-Host: www.example.com
-User-Agent: NetLab/1.0
-Connection: close
-
-解析结果：GET /index.html HTTP/1.1，Host=www.example.com
-```
-
-### 4.6 生成可视化报告
-
-```bash
-netlab report --output reports/netlab_dashboard.html
-netlab report --output reports/netlab_dashboard.html --json
-```
-
-报告为单个 HTML 文件，包含：分层模型表、子网与 VLSM 示例、UDP→IPv4→Ethernet 封装解析与十六进制帧、三跳路由路径、ARP 选择、TCP 握手/挥手与状态表、Reno 拥塞窗口 SVG 折线图、DNS/HTTP 示例、TCP vs UDP 对比与术语速查。
-
----
-
-## 5. 项目结构
-
-```text
 project2/
-├── README.md
-├── pyproject.toml                 # 无运行时依赖；dev 依赖 pytest / ruff；注册 netlab 命令
-├── .github/workflows/ci.yml       # GitHub Actions：ruff + pytest + 生成示例报告
-├── src/netlab/
-│   ├── subnet.py                  # CIDR 解析、等分子网、VLSM、同网段判断、二进制
-│   ├── packet.py                  # Ethernet / IPv4 / UDP / TCP 封装解析与校验和
-│   ├── routing.py                 # 路由表、最长前缀匹配、逐跳转发、ARP 选择
-│   ├── transport.py               # TCP 握手/挥手、Reno 拥塞控制、滑动窗口快照
-│   ├── application.py             # HTTP 请求/响应、DNS A/CNAME 解析
-│   ├── data.py                    # OSI/TCP-IP、TCP vs UDP、TCP 状态、私有地址、术语
-│   ├── report.py                  # 自包含 HTML 可视化报告与内联 SVG 图表
-│   └── cli.py                     # argparse 命令行入口
-├── tests/                         # 29 个 pytest 单元测试
-│   ├── test_subnet.py
-│   ├── test_packet.py
-│   ├── test_routing.py
-│   ├── test_transport.py
-│   ├── test_application.py
-│   └── test_report_cli.py
-└── docs/
-    ├── architecture.svg           # 架构图
-    ├── PROTOCOL_REFERENCE.md      # 数据字典：协议字段、公式与命令对应关系
-    ├── screenshots/dashboard.png  # 可视化报告实拍截图
-    └── sample/netlab_dashboard.html  # 示例报告（可直接用浏览器打开）
+├── config/
+│   ├── data_dictionary.yaml     # 字段契约：来源 / KPI / 公式 / 合法范围
+│   └── rules.yaml               # 规则阈值与建议说明
+├── src/raninsight/
+│   ├── config.py                # 路径与全局常量
+│   ├── simulator.py             # 合成数据 + 问题注入 + 隐藏真值
+│   ├── storage.py               # Parquet / SQLite 元数据与数据字典
+│   ├── etl.py                   # Python + pandas ETL（逐步审计、隔离、插补）
+│   ├── analytics.py             # 聚合、7 日趋势、基线、z-score / IQR
+│   ├── rules.py                 # 6 条规则、案例合并、风险排行
+│   ├── reports.py               # HTML（内联 SVG）与多 Sheet Excel 日报
+│   ├── pipeline.py              # 幂等端到端流水线
+│   ├── logging_utils.py         # 标准库 logging
+│   └── cli.py                   # generate-data / run / report / dashboard
+├── dashboard/app.py             # Streamlit + Plotly（7 个标签页）
+├── scripts/run_daily.sh         # cron 包装脚本（flock 防重入）
+├── deploy/crontab.example       # Linux crontab 示例
+├── tests/                       # pytest：字典、ETL、分析、规则、幂等、报告、CLI
+├── docs/
+│   ├── architecture.svg         # 架构图
+│   ├── DATA_DICTIONARY.md       # 数据字典（流水线自动生成）
+│   ├── sample/                  # 示例 HTML / Excel 日报
+│   └── screenshots/dashboard.png
+├── .github/workflows/ci.yml     # ruff + pytest + 流水线冒烟
+├── pyproject.toml / requirements.txt
+└── README.md
 ```
 
-模块依赖方向：`data / subnet / packet / routing / transport / application → cli / report`，无循环依赖。
+运行后生成（已加入 `.gitignore`，可用命令复现）：
 
----
+```
+data/
+├── raw/{pm,cm,rdc}/dt=YYYY-MM-DD/        # 原始分区文件 + master/cells.csv + manifest.json
+├── bronze/{pm,cm,rdc}_raw.parquet        # 原始字符串快照
+├── processed/*.parquet                   # 12 张加工结果表
+├── quarantine/{pm,cm,rdc}_quarantine.parquet
+├── ground_truth/truth.json               # 注入问题与场景真值
+└── metadata.db                           # data_dictionary / etl_audit / dq_issues / pipeline_runs / dataset_versions
+reports/daily_report_YYYY-MM-DD.{html,xlsx}
+logs/raninsight.log
+```
 
-## 6. 测试与质量检查
+### Dashboard 页面
+
+- **总览**：KPI 卡片、各制式吞吐量 7 日趋势、按 UTC+8 的小时业务画像、近 14 天重点案例。
+- **趋势分析**：制式级 KPI 趋势、时段画像、异常日散点分布（小区 × 日期）与明细表。
+- **异常小区排行**：风险分 Top 15 条形图、排行明细、PRB vs SINR 问题分布气泡图。
+- **单小区下钻**：实际值 / 7 日滚动均值 / 前 14 日基线、统计异常点、案例证据、RDC 告警、CM 配置历史。
+- **数据质量**：ETL 各步骤问题占比、`dq_issues` 分布、插补统计与可筛选问题明细。
+- **优化建议**：案例列表与可展开的证据化建议。
+- **数据字典**：直接读取 SQLite `data_dictionary` 表。
+
+## Linux cron 自动化
 
 ```bash
-pip install -e ".[dev]"
-ruff check src tests
-pytest -q
+chmod +x scripts/run_daily.sh
+crontab deploy/crontab.example   # 请先把示例中的 /home/yyk/project2 改为实际路径
 ```
 
-本次交付验证结果：
+- `scripts/run_daily.sh` 使用 `flock -n` 防止重入；首次运行且无 `data/raw/manifest.json` 时自动生成合成数据，之后执行 `run`；
+- 应用日志由 `logging` 写入 `logs/raninsight.log`，cron 调度输出追加到 `logs/cron.log`；
+- 支持 `RANINSIGHT_REGENERATE=1` 强制重新生成数据、`RANINSIGHT_REPORT_DATE=YYYY-MM-DD` 指定报告日期；
+- 流水线失败返回非零退出码，并在 `pipeline_runs` 表记录 `failed` 与错误信息。
 
-- `pytest -q`：**29 passed**
-- `ruff check src tests`：**All checks passed**
-- GitHub Actions 在 Python 3.11 与 3.12 上执行同样检查，并生成示例报告。
+## 测试与质量
 
-测试重点：
+```bash
+pytest                 # 17 passed
+ruff check .           # All checks passed!
+```
 
-- 子网：`/24`、`/26`、`/30`、`/31`、`/32`、`/0`、非法输入、等分子网、VLSM 对齐与空间不足、同网段判断；
-- 封装：校验和自校验、IPv4/UDP/TCP/Ethernet 往返解析、首部篡改检测、非法输入；
-- 路由：最长前缀匹配、metric 平局、三跳路径、直连交付、ARP 同网段/跨网段、无路由、TTL 过期、路由环路；
-- 传输层：三次握手序号与状态、四次挥手、Reno 窗口序列、滑动窗口快照；
-- 应用层：HTTP 构建/解析、DNS CNAME 链、NXDOMAIN、CNAME 环、最大深度；
-- 报告/CLI：7 个章节、自包含（无外链/无脚本）、全部子命令 JSON 输出与错误退出码。
+测试覆盖：数据字典字段来源/KPI/公式与 SQLite 注册、kbps/Mbps 换算、比率合法性与非法值隔离、去重、时间戳 ±8h 修复、缺失插补标记、基线不泄漏未来数据、z-score/IQR 触发、规则边界与优先级链、10 个注入场景与案例窗口对齐、流水线幂等重跑（业务数据哈希一致）、HTML/Excel 日报内容、CLI dry-run 与异常日期退出码。
 
----
+CI 见 [.github/workflows/ci.yml](.github/workflows/ci.yml)：安装依赖 → ruff → pytest → `generate-data` + `run` 冒烟并上传日报 artifact。
 
-## 7. 数据字典与术语
+## 局限与免责声明
 
-见 [`docs/PROTOCOL_REFERENCE.md`](docs/PROTOCOL_REFERENCE.md)，包含：
-
-- IPv4 首部字段、TCP 首部字段与标志位、UDP 首部、Ethernet 帧字段；
-- IPv4 地址/子网/VLSM 公式与私有地址表；
-- TCP 三次握手/四次挥手状态表、Reno 拥塞控制规则；
-- 路由与最长前缀匹配、ARP 规则；
-- HTTP 方法/首部/状态码与 DNS 记录类型；
-- 每个主题对应的源码文件与函数。
-
----
-
-## 8. 简化边界（教学模型，不是完整协议栈）
-
-1. **仅 IPv4**：未实现 IPv6、NAT、VLAN、MPLS、组播与 IP 分片重组（首部保留分片字段解析）。
-2. **静态路由**：没有动态路由协议（OSPF/BGP）报文交互与收敛过程，只演示路由表查找与逐跳转发。
-3. **TCP 为教学简化模型**：握手/挥手演示序号与状态变化；Reno 模型只包含慢启动、拥塞避免与超时恢复，不包含快重传/快恢复、SACK、时间戳选项和真实定时器。
-4. **报文为字节级构造**：Ethernet 帧未添加前导码与 FCS；TCP 选项与窗口缩放未实现；HTTP/DNS 为文本/记录表演示，不发起真实网络请求。
-5. **不抓取真实流量**：没有原始套接字、抓包或内核协议栈交互；所有示例均为确定性、可重复的计算结果。
+- 数据全部由固定随机种子合成，不代表任何真实运营商网络；故障场景与问题注入用于演示，真实投产需按真实数据契约重新校验字段、阈值与规则。
+- RDC 仅包含告警类型/级别/文本，不含工单闭环与根因字段；缺少站点地理、方位角、MR、路测/扫频与业务质量 KPI，干扰/弱覆盖/邻区结论需要现场验证。
+- 规则命中与统计偏离只表示“值得排查”，是诊断假设而非已证实因果；任何参数调整前应完成现网核查、影响评估与配置备份，不承诺优化收益。

@@ -3,32 +3,43 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "netlab"
+name = "raninsight"
 version = "1.0.0"
-description = "NetLab：以计算机网络基础知识为主的教学型实验与可视化工具"
+description = "多制式无线网络性能数据治理、异常诊断与优化建议平台（合成数据教学/简历项目）"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+  "pandas>=2.2",
+  "pyarrow>=15.0",
+  "pyyaml>=6.0",
+  "streamlit>=1.36",
+  "plotly>=5.22",
+  "openpyxl>=3.1",
+  "xlsxwriter>=3.2",
+]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6"]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "selenium>=4.20",
+]
 
 [project.scripts]
-netlab = "netlab.cli:entrypoint"
+raninsight = "raninsight.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
 pythonpath = ["src"]
+testpaths = ["tests"]
 addopts = "-q"
 
 [tool.ruff]
-line-length = 140
+line-length = 180
 target-version = "py311"
-src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B"]
-ignore = ["E501", "B008"]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]

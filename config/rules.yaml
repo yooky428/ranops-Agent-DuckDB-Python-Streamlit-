@@ -1,0 +1,68 @@
+# RanInsight 规则配置说明（版本 1.0.0）
+# 规则阈值与建议模板的运行时实现见 src/raninsight/rules.py；本文件用于审阅与文档化，修改后请同步代码与测试。
+version: "1.0.0"
+
+detection:
+  trend_ma_days: 7
+  baseline_window_days: 14
+  baseline_min_days: 3
+  baseline_stat: median        # 前 14 日稳健基线，shift(1) 严格排除当日及未来
+  z_threshold: 3.0
+  iqr_multiplier: 1.5
+  direction:
+    throughput_kbps: lower_is_worse
+    prb_utilization: higher_is_worse
+    rsrp_dbm: lower_is_worse
+    sinr_db: lower_is_worse
+    drop_rate: higher_is_worse
+    ho_success_rate: lower_is_worse
+    users: none
+    traffic_mb: none
+
+rules:
+  - id: R-OUT-001
+    name: 小区退服/业务中断
+    priority: 1
+    weight: 96
+    condition: >-
+      RDC 告警包含“小区退服”，或（有基线时）日吞吐量 < 基线 10% 或日用户数 < 基线 10%
+    cause: 疑似小区退服或传输/供电/硬件故障（诊断假设）
+    advice: 立即核查站点供电、传输链路与基站硬件状态，恢复业务后复核邻区覆盖补盲需求
+  - id: R-CFG-001
+    name: 配置变更回归
+    priority: 2
+    weight: 86
+    condition: >-
+      (倾角偏离小区中位数 ≥ 3° 或 发射功率偏离中位数 ≥ 3 dB) 且
+      (RSRP < 基线 - 4 dB 或 吞吐量 < 基线 85% 或 SINR < 基线 - 1.5 dB)
+    cause: 疑似发射功率或天线倾角变更后覆盖/质量回归（诊断假设）
+    advice: 复核变更审批与工参记录，评估将发射功率/倾角回退至变更前基线
+  - id: R-NBR-001
+    name: 邻区配置/切换异常
+    priority: 3
+    weight: 80
+    condition: 切换成功率 < 基线 - 5 个百分点
+    cause: 疑似邻区漏配、错配或切换参数异常（诊断假设）
+    advice: 核查邻区表与切换门限/迟滞参数，补充或删除异常邻区
+  - id: R-INTF-001
+    name: 干扰/质量问题
+    priority: 4
+    weight: 78
+    condition: SINR < 基线 - 4 dB
+    cause: 疑似干扰或无线质量问题（诊断假设）
+    advice: 排查同频/邻频与外部干扰，评估调整倾角/功率/频点；若 PRB 同时偏高则评估扩容
+  - id: R-CAP-001
+    name: 容量/高负荷问题
+    priority: 5
+    weight: 76
+    condition: >-
+      PRB 利用率 - 基线 ≥ 8 个百分点 且 (吞吐量 < 基线 85% 或 用户数 > 基线 125%)
+    cause: 疑似容量瓶颈（诊断假设）
+    advice: 评估载波扩容、载波聚合或负荷均衡，并结合覆盖需求调整倾角/功率
+  - id: R-COV-001
+    name: 弱覆盖问题
+    priority: 6
+    weight: 70
+    condition: RSRP < 基线 - 5 dB
+    cause: 疑似弱覆盖或覆盖收缩（诊断假设）
+    advice: 评估增大发射功率、减小下倾角或补充覆盖站点

@@ -1,11 +1,29 @@
-.venv/
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
+.venv/
+venv/
+
+# Tooling caches
 .pytest_cache/
 .ruff_cache/
-build/
-dist/
+.mypy_cache/
+
+# Generated runtime data (reproducible via CLI)
+data/raw/
+data/bronze/
+data/processed/
+data/quarantine/
+data/ground_truth/
+data/metadata.db
+data/*.db
+data/*.db-journal
+logs/
 reports/
 *.tmp
+
+# OS / editors
 .DS_Store
+.idea/
+.vscode/
